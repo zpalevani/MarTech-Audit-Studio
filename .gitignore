@@ -1,0 +1,42 @@
+# Credentials and secrets
+.env
+.env.*
+.dev.vars
+.dev.vars.*
+secrets/
+credentials.json
+client_secret*.json
+token.json
+.npmrc
+*.pem
+*.key
+*.pfx
+*.p12
+
+# Recovered session content: keep out of Git until the Founder approves publication
+docs/reviews/
+
+# Claude local settings
+.claude/settings.local.json
+
+# Dependencies
+node_modules/
+.venv/
+venv/
+__pycache__/
+
+# Build artifacts
+dist/
+build/
+*.pyc
+
+# Confidential audit data
+client-data/
+audit-results/
+private/
+
+# Temporary files
+*.log
+*.tmp
+.cache/
+
