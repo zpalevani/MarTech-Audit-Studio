@@ -217,11 +217,11 @@ assistant once told me a change had not been applied when it had.
 
 ### Approval bottlenecks
 
-I started by approving nearly every routine step. That made me the slowest part of
-the process and taught me to approve without reading closely, which is worse than
-not being asked. I changed the rule: I decide on cost, installs, security risk,
-scope, destructive actions and publication. Ordinary engineering decisions go
-ahead without me.
+I started by approving nearly every routine step. That used too much of my time
+and made me the bottleneck, and an approval given for everything carries little
+weight. I changed the rule: I decide on cost, installs, security risk, scope,
+destructive actions and publication. Ordinary engineering decisions go ahead
+without me.
 
 ### Cost management
 
