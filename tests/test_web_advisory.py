@@ -123,7 +123,7 @@ def test_behind_the_build_shows_names_and_tiers_only(site):
     definitions = list((WEB.parent / ".claude" / "agents").glob("*.md"))
     assert len(definitions) == 21
     assert page.count('<th scope="row">') == 21
-    assert page.count("Has done work") == 6 and page.count("Available, not used") == 15
+    assert page.count("Has done work") == 6 and page.count("<td>Specialist pool</td>") == 15
     for name in ["martech-domain-expert", "product-architect", "security-reviewer", "qa-reviewer", "cli-developer", "documentation-engineer"]:
         assert f'<tr class="used"><th scope="row">{name}</th>' in page
     text = page_text(site, "behind.html")

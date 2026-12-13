@@ -62,7 +62,8 @@ Program Director. I approved scope, installs and publication.
 [![Organization chart of Zara's Dev Crew](docs/org-chart/org-chart.png)](docs/org-chart/org-chart.pdf)
 
 There are 21 agent definitions in `.claude/agents/`. Six did work on this
-project. The other 15 are defined but were never needed. The chart is also
+project so far. The other 15 form a specialist pool, available for future
+assignments. The chart is also
 available as [LaTeX](docs/org-chart/org-chart.tex) and
 [PDF](docs/org-chart/org-chart.pdf).
 
@@ -78,7 +79,8 @@ available as [LaTeX](docs/org-chart/org-chart.tex) and
   order. A review by the marketing technology specialist replaced it.
 - **Check what the product says about itself.** Review caught website wording
   that claimed more than had been verified.
-- **More agents did not mean more progress.** A few roles did the work.
+- **Assign by need.** A few roles did the work on this version. The rest wait in
+  the specialist pool until an assignment calls for them.
 - **Approvals need design too.** Approving every routine step used too much of my
   time. I kept approval for cost, installs, risk, scope and publication.
 

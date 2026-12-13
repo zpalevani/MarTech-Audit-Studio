@@ -57,7 +57,7 @@ def team_rows(team):
         f'        <tr class="{"used" if agent["used"] else "unused"}">'
         f'<th scope="row">{html.escape(agent["name"])}</th>'
         f"<td>{html.escape(agent['model'])}</td>"
-        f"<td>{'Has done work' if agent['used'] else 'Available, not used'}</td></tr>"
+        f"<td>{'Has done work' if agent['used'] else 'Specialist pool'}</td></tr>"
         for agent in team
     )
 
