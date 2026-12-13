@@ -1,46 +1,7 @@
-Date: 2026-12-12T22:48:57
-Commit: e474e4d1f60f3986d4bc8434295b4ba2873f8f9a
+Date: 2026-12-12T23:05:35
+Commit: 2c64eb0b9d59a8e210146123265a295dfd0f17e2
 Uncommitted changes:
- M README.md
- M audit_app/__main__.py
- M audit_app/admin.py
- M audit_app/jobs.py
- M audit_app/quota.py
- M audit_app/server.py
- M audit_app/worker.py
- M audit_studio/observation.py
- M audit_studio/report_html.py
- M audit_studio/report_json.py
- M docs/evidence/clean-install-and-tests.txt
- M docs/evidence/dependency-check.txt
- M docs/product-requirements-v2.md
- M docs/product-requirements.md
-D  docs/screenshots/local-audit.png
- M docs/screenshots/overview-dark.png
- M docs/screenshots/overview-light.png
- M docs/screenshots/phone-overview.png
- M live_scanner/allow_list.py
- M live_scanner/browser.py
- M live_scanner/fetcher.py
- M tests/test_app_server.py
- M tests/test_live_audit.py
- M tests/test_web_advisory.py
- M tests/test_web_browser.py
- M tools/screenshots.py
- M web/README.md
- M web/advisory.py
- M web/src/behind.html
- M web/src/index.html
- M web/src/js/app.js
- M web/src/js/evidence.js
- M web/src/js/live.js
- M web/src/method.html
- M web/src/styles.css
-?? docs/evidence/real-site-validation.md
-?? docs/screenshots/local-app.png
-?? live_scanner/robots.py
-?? tests/test_app_exports.py
-
+none
 Python: 3.13.7 (tags/v3.13.7:bcee1c3, Aug 14 2025, 14:15:11) [MSC v.1944 64 bit (AMD64)]
 
 === create environment: python -m venv .venv (exit code 0)
@@ -581,7 +542,7 @@ tests/test_web_build.py::test_pages_say_synthetic_and_carry_the_footer PASSED [ 
 tests/test_web_build.py::test_text_colours_have_readable_contrast[light] PASSED [ 99%]
 tests/test_web_build.py::test_text_colours_have_readable_contrast[dark] PASSED [100%]
 
-======================= 472 passed in 380.68s (0:06:20) =======================
+======================= 472 passed in 428.99s (0:07:08) =======================
 
 === offline demo input: python -m audit_studio.demo (exit code 0)
 Created synthetic observation file: audit-results\demo-input\shop-observation.json
@@ -590,7 +551,7 @@ Created synthetic observation file: audit-results\demo-input\shop-observation.js
 SYNTHETIC DEMO: scanning a fictional shop served by this computer.
 Requests recorded: 13. Stopped only by the proxy: 1.
 Synthetic input analyzed. Scan status: complete. Findings: 11.
-Report: <clean copy>\audit-results\live-demo-20261212-225552-826236\report.html
+Report: <clean copy>\audit-results\live-demo-20261212-231326-260519\report.html
 
 === website build: python web/build.py (exit code 0)
 Built 4 scenarios into <clean copy>\web\dist

@@ -1,46 +1,7 @@
-Date: 2026-12-12T22:48:57
-Commit: e474e4d1f60f3986d4bc8434295b4ba2873f8f9a
+Date: 2026-12-12T23:05:35
+Commit: 2c64eb0b9d59a8e210146123265a295dfd0f17e2
 Uncommitted changes:
- M README.md
- M audit_app/__main__.py
- M audit_app/admin.py
- M audit_app/jobs.py
- M audit_app/quota.py
- M audit_app/server.py
- M audit_app/worker.py
- M audit_studio/observation.py
- M audit_studio/report_html.py
- M audit_studio/report_json.py
- M docs/evidence/clean-install-and-tests.txt
- M docs/evidence/dependency-check.txt
- M docs/product-requirements-v2.md
- M docs/product-requirements.md
-D  docs/screenshots/local-audit.png
- M docs/screenshots/overview-dark.png
- M docs/screenshots/overview-light.png
- M docs/screenshots/phone-overview.png
- M live_scanner/allow_list.py
- M live_scanner/browser.py
- M live_scanner/fetcher.py
- M tests/test_app_server.py
- M tests/test_live_audit.py
- M tests/test_web_advisory.py
- M tests/test_web_browser.py
- M tools/screenshots.py
- M web/README.md
- M web/advisory.py
- M web/src/behind.html
- M web/src/index.html
- M web/src/js/app.js
- M web/src/js/evidence.js
- M web/src/js/live.js
- M web/src/method.html
- M web/src/styles.css
-?? docs/evidence/real-site-validation.md
-?? docs/screenshots/local-app.png
-?? live_scanner/robots.py
-?? tests/test_app_exports.py
-
+none
 Source: https://api.osv.dev (PyPI advisories)
 Covers the Python packages only, not the Chromium browser or openssl.
 
