@@ -46,7 +46,7 @@ def send(server, method="POST", path="/api/audit", host=None, headers=None, body
 
 def post(server, key=KEY, origin=None, body=None, host=None):
     host = host or f"127.0.0.1:{server.server_port}"
-    body = body or json.dumps({"url": "https://example.com", "authorized": True})
+    body = body or json.dumps({"url": "https://example.com"})
     headers = {"Origin": origin or f"http://{host}", "Content-Type": "application/json",
                "Authorization": f"Bearer {key}"}
     return send(server, host=host, headers=headers, body=body)[0]
@@ -61,11 +61,11 @@ def test_an_audit_needs_the_key_and_the_applications_own_page(server):
 
 
 @pytest.mark.parametrize("body", [
-    json.dumps({"url": "https://example.com"}),
-    json.dumps({"url": "https://example.com", "authorized": "yes"}),
+    json.dumps({}),
+    json.dumps({"url": 5}),
     json.dumps(["https://example.com"]), "not json", "x" * 5000,
 ])
-def test_a_request_without_confirmed_permission_is_refused(server, body):
+def test_a_request_without_an_address_is_refused(server, body):
     assert post(server, body=body) == 400
     assert server.audited == []
 

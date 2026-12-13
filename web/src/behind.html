@@ -55,7 +55,7 @@
       <h2 id="achievements-title">What I learned</h2>
       <ul class="rows">
         <li>Separate reviewers were worth it. They caught a privacy leak and a false high-severity duplicate. Both were fixed.</li>
-        <li>Safety assumptions need a test. Blocking requests in the browser was not enough, so the design needs a second layer that denies everything. It is not approved for live use.</li>
+        <li>Safety assumptions need a test. Blocking requests in the browser was not enough, so the design needs a second layer that denies everything. Even so, it blocks only the tracking it recognizes.</li>
         <li>Subject knowledge matters. A review replaced a test step that could have created a real order.</li>
         <li>Automated tests cover the engine and the website. The reviewers checked the code by reading it.</li>
       </ul>
@@ -64,8 +64,8 @@
     <section class="section" aria-labelledby="open-title">
       <h2 id="open-title">What is not done</h2>
       <ul class="rows">
-        <li>This public website does not scan anything. Live auditing runs only in the local application.</li>
-        <li>Some network routes are untested.</li>
+        <li>This public website does not scan anything. Analysis of real websites runs only in the local application.</li>
+        <li>The security review and tests are not a security certification.</li>
         <li>Several detection patterns are assumed.</li>
       </ul>
     </section>

@@ -8,7 +8,7 @@ TEMPLATE = """<!doctype html>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MarTech audit report{% if report.synthetic %} (synthetic data){% else %}: {{ report.run.requested_url }}{% endif %}</title>
+<title>MarTech analysis report{% if report.synthetic %} (synthetic data){% else %}: {{ report.run.requested_url }}{% endif %}</title>
 <style>
   /* The website adds #theme-light or #theme-dark to the link; no script is needed here. */
   :root { color-scheme: light dark; }
@@ -35,7 +35,7 @@ TEMPLATE = """<!doctype html>
 </head>
 <body>
 <span id="theme-light"></span><span id="theme-dark"></span>
-<h1>MarTech audit report</h1>
+<h1>MarTech analysis report</h1>
 <p class="notice">{{ report.data_notice }}</p>
 
 <h2>Coverage and limitations</h2>
@@ -43,7 +43,7 @@ TEMPLATE = """<!doctype html>
 {% if report.coverage.reason_descriptions %}because {{ report.coverage.reason_descriptions | join("; ") }}{% endif %}</p>
 <p>Page requested: {{ report.run.requested_url }}<br>
 Page reached: {{ report.run.final_url }}<br>
-Hosts the user declared they may scan: {{ report.run.user_declared_hosts | join(", ") }}<br>
+Hosts treated as this site: {{ report.run.site_hosts | join(", ") }}<br>
 Scan time: {{ report.run.scan_time_text }}. Nothing on the page was clicked.</p>
 <ul>
 {% for limit in report.coverage.key_limitations %}<li>{{ limit }}</li>
@@ -54,7 +54,7 @@ Scan time: {{ report.run.scan_time_text }}. Nothing on the page was clicked.</p>
 {% for limit in report.coverage.limitations %}<li>{{ limit }}</li>
 {% endfor %}</ul>
 </details>
-{% if report.coverage.blocked_requests is none %}<p>Blocked requests: not checked. The page could not be audited, so its requests were not analyzed.</p>
+{% if report.coverage.blocked_requests is none %}<p>Blocked requests: not checked. The page could not be analyzed, so its requests were not analyzed.</p>
 {% elif report.coverage.blocked_requests %}<details>
 <summary>Blocked requests ({{ report.coverage.blocked_requests | length }})</summary>
 <table>

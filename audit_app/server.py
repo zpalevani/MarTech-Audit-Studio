@@ -1,6 +1,6 @@
-"""Serve the website and the audit endpoint on this computer only.
+"""Serve the website and the analysis endpoint on this computer only.
 
-Every audit needs the access key. The server listens on 127.0.0.1 and has no setting
+Every analysis needs the access key. The server listens on 127.0.0.1 and has no setting
 that makes it reachable from another computer.
 """
 
@@ -108,10 +108,10 @@ class Handler(SimpleHTTPRequestHandler):
         return self.rfile.read(length)
 
     def do_POST(self):
-        if not self.known_host():
-            return
         # The body is read before any refusal: Windows drops the reply to unread data.
         sent = self.read_body()
+        if not self.known_host():
+            return
         refusal = self.refusal()
         if refusal:
             self.send_json(refusal[0], {"message": refusal[1]})
@@ -119,13 +119,13 @@ class Handler(SimpleHTTPRequestHandler):
         try:
             request = json.loads(sent)
             url = request["url"]
-            if not isinstance(url, str) or request.get("authorized") is not True:
+            if not isinstance(url, str):
                 raise ValueError
         except (ValueError, KeyError, TypeError):
-            self.send_json(400, {"message": "Enter an address and confirm you may audit it."})
+            self.send_json(400, {"message": "Enter a website address."})
             return
         if not self.server.running.acquire(blocking=False):
-            self.send_json(429, {"message": "An audit is already running. Wait for it to finish."})
+            self.send_json(429, {"message": "An analysis is already running. Wait for it to finish."})
             return
         try:
             self.server.quota.take()

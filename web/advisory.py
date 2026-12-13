@@ -10,7 +10,7 @@ SEEN_RUNNING = {"Attempted, blocked", "Loaded"}
 
 NO_ACTION = (
     "No action is indicated by what was observed. This does not show the setup is correct: "
-    "only one page was examined, nothing was clicked, and tracking requests were blocked."
+    "only one page was examined, nothing was clicked, and recognized tracking requests were blocked."
 )
 NO_IMPACT = (
     "Nothing observed here indicates a business impact. That is not evidence that measurement "
@@ -55,7 +55,7 @@ def action_plan(report):
     if unchecked:
         gap = action(
             "Complete the picture", unchecked[0], "Finish the checks that did not run",
-            "Fix the cause listed under scan status, then run the audit again. Until then, "
+            "Fix the cause listed under scan status, then run the analysis again. Until then, "
             "absence of a finding means nothing for the unchecked platforms.",
         )
         gap["findings"] = [f["identifier"] for f in unchecked]
@@ -129,8 +129,8 @@ OPPORTUNITIES = [
         "This is not a legal assessment.",
     ),
     (
-        {"COV-001", "COV-002"}, "Follow-up audit with full coverage",
-        "Repeat the audit once the cause of the unfinished checks is addressed.",
+        {"COV-001", "COV-002"}, "Follow-up analysis with full coverage",
+        "Repeat the analysis once the cause of the unfinished checks is addressed.",
     ),
     (
         {"INV-001"}, "Tag inventory baseline",

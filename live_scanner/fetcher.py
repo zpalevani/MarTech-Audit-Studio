@@ -9,9 +9,10 @@ from dataclasses import dataclass
 from urllib.parse import urljoin
 
 from live_scanner.address_guard import DEFAULT_PORTS, Refused, check_target, parse_url
+from live_scanner import robots
 from live_scanner.allow_list import check_navigation, is_allowed
 
-USER_AGENT = "martech-audit-studio-scanner"
+USER_AGENT = robots.PRODUCT_TOKEN
 REDIRECT_STATUSES = (301, 302, 303, 307, 308)
 # Anything else is dropped. "Link" and "Refresh" in particular can start new connections.
 RETURNED_HEADERS = (
@@ -20,7 +21,10 @@ RETURNED_HEADERS = (
     "access-control-allow-origin",
     "access-control-allow-credentials",
     "x-content-type-options",
+    "cf-mitigated",  # Cloudflare's mark on a challenge page
 )
+# Answers that mean "you may not": stricter than the robots.txt standard, on purpose.
+DENIED_STATUSES = (401, 403, 407, 429, 451)
 
 
 @dataclass
@@ -32,11 +36,12 @@ class Response:
 
 
 def fetch(method, url, confirmed_hosts, network, budget, follow_redirects=True,
-          resource_type=None):
+          resource_type=None, permit=None):
     """Return a Response, or raise Refused naming the hop that was refused.
 
     follow_redirects=False is for the page itself. A redirect is checked and then handed
     back, so the browser can navigate there and show the right address.
+    permit(url) is asked about every address before it is requested, redirects included.
     """
     hops = 0
     while True:
@@ -48,6 +53,8 @@ def fetch(method, url, confirmed_hosts, network, budget, follow_redirects=True,
             if not is_allowed(method, parsed, confirmed_hosts, resource_type,
                               getattr(network, "allows_public", False)):
                 raise Refused("not_allowed")
+            if permit:
+                permit(url)
             target = check_target(url, network)
             status, headers, body = _send(method, target, network, budget)
             if status not in REDIRECT_STATUSES:
@@ -75,6 +82,40 @@ def fetch(method, url, confirmed_hosts, network, budget, follow_redirects=True,
         except Refused as refusal:
             refusal.url = url
             raise
+
+
+def fetch_robots(url, confirmed_hosts, network, budget):
+    """Return the robots.txt rules for the site that url is on.
+
+    No file means no restrictions. A refusal, a server error or an unreadable answer
+    raises Refused("robots_unreadable"), so the site is treated as closed.
+    """
+    parsed = parse_url(url)
+    address = f"{parsed.scheme}://{parsed.host}/robots.txt"
+    for _ in range(budget.limits.redirects + 1):
+        try:
+            check_navigation(address, confirmed_hosts)
+            status, headers, body = _send("GET", check_target(address, network), network, budget)
+            if status in REDIRECT_STATUSES:
+                address = urljoin(address, headers.get("location", ""))
+                continue
+        except Refused as refusal:
+            # These would stop the page itself too, and say more than "closed by robots.txt".
+            if refusal.code in ("dns_error", "certificate_error", "forbidden_address",
+                                "external_scanning_disabled", "time_limit"):
+                raise
+            raise Refused("robots_unreadable") from None
+        if status == 200:
+            return robots.parse(body.decode("utf-8", "replace"))
+        if 400 <= status < 500 and status not in DENIED_STATUSES:
+            return robots.ALLOW_ALL
+        break
+    raise Refused("robots_unreadable")
+
+
+def path_allowed(url, rules):
+    parsed = parse_url(url)
+    return robots.is_allowed(rules, parsed.path + (f"?{parsed.query}" if parsed.query else ""))
 
 
 def _origin(url):

@@ -5,9 +5,9 @@ import re
 import time
 from dataclasses import dataclass, field
 
-from live_scanner.address_guard import Refused
+from live_scanner.address_guard import Refused, parse_url
 from live_scanner.allow_list import check_navigation
-from live_scanner.fetcher import fetch
+from live_scanner.fetcher import DENIED_STATUSES, fetch, fetch_robots, path_allowed
 from live_scanner.page_capture import capture, unchecked_consent
 
 # Do not add --disable-features here: it would replace the list Playwright passes itself.
@@ -30,6 +30,7 @@ PROFILE_PREFERENCES = {
 BLOCKING_CODES = {
     "not_allowed", "forbidden_address", "forbidden_port", "invalid_url",
     "external_scanning_disabled", "cross_origin_redirect", "request_limit", "time_limit",
+    "robots_disallowed", "robots_unreadable", "rate_limited", "access_stopped",
 }
 CHALLENGE_MARKERS = (b"cf-challenge", b"captcha", b"challenge-platform")
 
@@ -54,6 +55,8 @@ class _PageLoad:
         self.loading = True
         self.next_url = None
         self.delivered = False  # true once the browser has been given the page itself
+        self.stopped = None  # set by the site's first refusal; nothing more is sent to it
+        self.robots = {}
 
     def is_main_document(self, request):
         try:
@@ -61,6 +64,34 @@ class _PageLoad:
                     and request.frame.page == self.page)
         except Exception:  # popups can ask before their frame exists
             return False
+
+    def closed_to_robots(self, url):
+        """Only real websites are asked. Each robots.txt is read once per scan."""
+        if not getattr(self.network, "allows_public", False):
+            return False
+        parsed = parse_url(url)
+        if parsed.host not in self.confirmed_hosts:
+            return False  # files from other hosts are loaded as part of the page
+        site = (parsed.scheme, parsed.host, parsed.port)
+        if site not in self.robots:
+            try:
+                self.robots[site] = fetch_robots(url, self.confirmed_hosts, self.network,
+                                                 self.budget)
+            except Refused as refusal:
+                self.robots[site] = refusal.code  # remembered, so it is not asked again
+        rules = self.robots[site]
+        if isinstance(rules, str):
+            raise Refused(rules)
+        return not path_allowed(url, rules)
+
+    def check_site_rules(self, url):
+        """Raise Refused if the analyzed site does not want this address requested."""
+        if parse_url(url).host not in self.confirmed_hosts:
+            return
+        if self.stopped:
+            raise Refused(self.stopped)
+        if self.closed_to_robots(url):
+            raise Refused("robots_disallowed")
 
     def handle_route(self, route):
         from playwright.sync_api import Error as PlaywrightError
@@ -85,17 +116,35 @@ class _PageLoad:
     def _answer(self, route, request, main):
         response = fetch(request.method, request.url, self.confirmed_hosts, self.network,
                          self.budget, follow_redirects=not main,
-                         resource_type=request.resource_type)
+                         resource_type=request.resource_type, permit=self.check_site_rules)
         if response.redirect_to:
             self._record(request, "loaded")
             self.next_url = response.redirect_to
             route.abort("aborted")  # "aborted" leaves no error page behind
             return
-        if main and response.status >= 400:
-            # An error or challenge page is not the site, so it is never shown or audited.
-            challenged = response.status in (403, 429, 503) and any(
-                marker in response.body.lower() for marker in CHALLENGE_MARKERS)
-            self.result.failures.add("bot_challenge" if challenged else "main_page_http_error")
+        marked = "cf-mitigated" in response.headers
+        challenged = marked or response.status in (403, 429, 503) and any(
+            marker in response.body.lower() for marker in CHALLENGE_MARKERS)
+        refused = (parse_url(request.url).host in self.confirmed_hosts
+                   and (challenged or response.status in DENIED_STATUSES))
+        if refused:
+            self.stopped = "rate_limited" if response.status == 429 else "access_stopped"
+        unusable = main and (response.status >= 400 or marked)
+        if unusable and not self.delivered:
+            # An error or challenge page is not the site, so it is never shown or analyzed.
+            if challenged:
+                self.result.failures.add("bot_challenge")
+            elif response.status in DENIED_STATUSES:
+                self.result.failures.add("access_denied")
+            else:
+                self.result.failures.add("main_page_http_error")
+            route.abort("aborted")
+            return
+        if refused:
+            self.result.problems.add(
+                "rate_limited" if response.status == 429 else "access_restricted")
+        if unusable:  # the page moved on by itself; what is already on screen is kept
+            self._record(request, "failed")
             route.abort("aborted")
             return
         self._record(request, "loaded" if response.status < 400 else "failed")
@@ -116,9 +165,15 @@ class _PageLoad:
             self._record(request, "failed")
         else:
             self._record(request, outcome)
-        if main and self.loading and not self.delivered:
-            if refusal.code in ("dns_error", "certificate_error"):
+        page_itself = main and self.loading and not self.delivered
+        if not page_itself and refusal.code in ("robots_disallowed", "robots_unreadable"):
+            self.result.problems.add("robots_restricted")
+        if page_itself:
+            if refusal.code in ("dns_error", "certificate_error", "robots_disallowed",
+                                "robots_unreadable"):
                 self.result.failures.add(refusal.code)
+            elif refusal.code in ("access_stopped", "rate_limited"):
+                self.result.failures.add("access_denied")
             elif refusal.code == "time_limit":
                 self.result.failures.add("main_page_timeout")
             elif refusal.code in BLOCKING_CODES:
@@ -145,7 +200,16 @@ class _PageLoad:
             try:
                 # The only place the browser is told where to go, so every destination is checked here.
                 check_navigation(url, self.confirmed_hosts)
-            except Refused:
+                if self.closed_to_robots(url):
+                    self.result.failures.add("robots_disallowed")
+                    return
+            except Refused as refusal:
+                if refusal.code in ("dns_error", "certificate_error", "robots_unreadable"):
+                    self.result.failures.add(refusal.code)
+                    return
+                if refusal.code == "time_limit":
+                    self.result.failures.add("main_page_timeout")
+                    return
                 self.recorder.add("GET", url, "document", "blocked")
                 self.result.failures.add("blocked_redirect")
                 return

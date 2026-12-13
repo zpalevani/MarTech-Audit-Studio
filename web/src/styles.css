@@ -681,6 +681,18 @@ tr.unused {
   }
 }
 
+/* A real audit in the local application must never carry the demo's label. */
+@page live {
+  @top-center {
+    content: "One-visit observation - verify before acting";
+    font-size: 8pt;
+  }
+}
+
+:root[data-mode="live"] body {
+  page: live;
+}
+
 /* The printed audit view: report only, light, everything expanded and unfiltered. */
 @media print {
   :root:root {

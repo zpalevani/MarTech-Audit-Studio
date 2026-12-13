@@ -15,11 +15,13 @@ MAX_BYTES = 20 * 1024 * 1024
 
 FAILURE_REASONS = {
     "dns_error", "certificate_error", "main_page_timeout", "main_page_http_error",
-    "bot_challenge", "blocked_redirect", "crash_before_evidence",
+    "bot_challenge", "blocked_redirect", "crash_before_evidence", "access_denied",
+    "robots_disallowed", "robots_unreadable",
 }
 PARTIAL_REASONS = {
     "time_limit", "redirect_limit", "request_limit", "size_limit", "script_failed_to_load",
-    "vendor_library_failed", "check_crashed", "consent_check_failed",
+    "vendor_library_failed", "check_crashed", "consent_check_failed", "robots_restricted",
+    "rate_limited", "access_restricted",
 }
 
 
@@ -126,7 +128,7 @@ def check_request(request, where):
         )
     parts = urlsplit(request["url"])
     pattern = platforms.find_pattern(parts.hostname, parts.path)
-    # The tool blocks all tracking, so a collection request that got through is wrong input.
+    # The tool blocks every address it recognizes as tracking, so a collection request that got through is wrong input.
     if pattern and pattern.kind == "collection":
         require(request["outcome"] == "blocked", f"{where} is a tracking request that is not marked blocked.")
 

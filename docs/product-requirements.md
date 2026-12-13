@@ -5,6 +5,20 @@
 Transform traditional marketing technology consulting
 audits into standardized, scalable advisory products.
 
+## Scope correction for V2 (2026-12-12, Founder)
+
+This section takes precedence over the text below where they differ.
+
+- The product is a public-facing marketing technology intelligence and measurement
+  assessment tool. It reads only what an ordinary visit to a public page shows.
+- It is not a penetration testing tool, a vulnerability scanner or a full review of
+  an analytics implementation.
+- It respects robots.txt and stops when access is refused or restricted. It does not
+  bypass logins, CAPTCHAs, paywalls or bot protection.
+- It no longer asks the user to declare ownership or permission. It does not claim
+  that analyzing a given website is permitted.
+- Live analysis runs only on the user's own computer, at no infrastructure cost.
+
 ## Target Customers
 
 - Enterprise marketing operations teams

@@ -23,8 +23,8 @@ LIVE_NOTICE = (
 LIVE_LIMITATIONS = [
     "Scripts, style sheets and fonts were loaded from other sites. Images, frames and data calls "
     "to other sites were blocked, so tags that depend on them may be missing.",
-    "Recognized tracking requests were blocked. A file loaded from another site, or any request to "
-    "the audited site, can still carry data that the site or vendor may record.",
+    "Blocking covers only the tracking addresses the tool recognizes. A file loaded from another "
+    "site, or a request to the analyzed site, can still carry data that gets recorded.",
     "Host names are shown as seen and could contain a name. Check the hosts list before sharing.",
     "Pages were fetched without cookies or a login, by a scanner that identifies itself. "
     "A site may treat it differently from a normal visitor.",
@@ -33,17 +33,17 @@ LIVE_LIMITATIONS = [
 # Shown in full view. Keep short: everything else goes in STATED_LIMITS.
 KEY_LIMITATIONS = [
     "One page only. Nothing was clicked, typed or accepted.",
-    "Tracking requests were blocked, so nothing shows what a vendor received. "
+    "Recognized tracking requests were blocked, so this does not show what any vendor received. "
     "Blocking can also hide other tags.",
     "'Not observed' never means 'not installed'.",
     "Several detection patterns are assumptions not yet checked against real vendor traffic.",
-    "This is a first look, not a full measurement audit or a legal check.",
+    "This is a first look, not a full measurement assessment or a legal check.",
 ]
 
 STATED_LIMITS = [
-    "This is a first-pass inventory and triage, not a full measurement audit.",
+    "This is a first-pass inventory and triage, not a full measurement assessment.",
     "One page, with no clicks, form entry, login or consent choice.",
-    "Loading vendor libraries still contacts the vendor, and the audited site sees a visit.",
+    "Loading vendor libraries still contacts the vendor, and the analyzed site sees a visit.",
     "Tracking proxied through your own host by GET cannot be told apart from page content.",
     "Blocking may change page behavior and hide tags. 'Not observed' never means 'not installed'.",
     "LinkedIn's verified pattern covers the image pixel only.",
@@ -68,6 +68,14 @@ REASONS = {
     "vendor_library_failed": "a vendor's library was blocked or failed to load",
     "check_crashed": "one of the tool's checks stopped with an error",
     "consent_check_failed": "consent signals could not be checked",
+    "access_denied": "the site refused automated access",
+    "robots_disallowed": "the site's robots.txt does not allow automated access to this page",
+    "robots_restricted": "some of the site's own files are closed to automated access by robots.txt, "
+                         "so they were not loaded",
+    "rate_limited": "the site asked for fewer requests, so no more of its files were loaded",
+    "access_restricted": "the site refused a request, so nothing more was requested from it",
+    "robots_unreadable": "the site's robots.txt could not be read or was refused, so the page "
+                         "was not opened",
 }
 
 SUMMARY_STATES = [
@@ -89,7 +97,7 @@ def build_summary(results):
     if results["status"] == "partial":
         headline += " Some checks did not finish, so this is not the full picture."
     if results["status"] == "failed":
-        headline = "The page could not be audited, so there are no results for it."
+        headline = "The page could not be analyzed, so there are no results for it."
     platform_lines = []
     for state, label in SUMMARY_STATES:
         names = list(dict.fromkeys(r["platform"] for r in results["inventory"] if r["state"] == state))
@@ -163,7 +171,7 @@ def build_report(evidence, results):
     limitations = STATED_LIMITS + assumed
     hidden = sum(1 for entry in evidence["requests"] if entry.get("proxy_only"))
     if hidden:
-        limitations = [f"{hidden} requests were stopped by the backup blocker. Only the host is "
+        limitations = [f"Requests stopped only by the backup blocker: {hidden}. Only the host is "
                        "known for these, not the method, path or purpose."] + limitations
     report = {
         "schema_version": REPORT_VERSION,
@@ -182,7 +190,7 @@ def build_report(evidence, results):
         "run": {
             "requested_url": run["requested_url"],
             "final_url": run["final_url"],
-            "user_declared_hosts": run["confirmed_hosts"],
+            "site_hosts": run["confirmed_hosts"],
             "scan_time": run["scan_time"],
             "scan_time_text": datetime.fromisoformat(run["scan_time"]).strftime("%d %B %Y at %H:%M %Z").strip(),
             "consent_context": "no interaction",

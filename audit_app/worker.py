@@ -46,7 +46,7 @@ def main():
     except (ScanRefused, InputRefused) as problem:
         answer = {"ok": False, "message": str(problem)}
     except Exception:  # details could hold page data or addresses, so none are passed on
-        answer = {"ok": False, "message": "The audit stopped because of an internal error."}
+        answer = {"ok": False, "message": "The analysis stopped because of an internal error."}
     sys.stdout.write(json.dumps(answer))
 
 

@@ -1,7 +1,7 @@
 # Demo website
 
 A portfolio demonstration with made-up data. It is a static site: plain files, no
-server code, and it does not scan any website. "Run Demo Audit" replays results
+server code, and it does not scan any website. "Analyze Demo Site" replays results
 that were computed when the site was built.
 
 **Status: published** at https://web-auditor.zarapalevani.com. The review (WEB-QA) was a conditional pass; its six fixes

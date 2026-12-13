@@ -1,5 +1,7 @@
 # MarTech Audit Studio - MVP Requirements 2.3
 
+**Superseded in part for V2 (2026-12-12).** Real websites can now be analyzed by the local application. For real websites the fetcher also loads scripts, style sheets and fonts from other public hosts, so the stricter "listed hosts only" rule below no longer describes the code, and unrecognized tracking is not guaranteed to be blocked. See the scope correction in `product-requirements.md` and the README. The rest of this document is kept as the record of the offline stage.
+
 **Version 2.3.** Status (2026-12-12): the offline engine is built (`audit_studio\`), authorized by the D7 amendment after G1-OFFLINE and G2-OFFLINE passed. A live scanner is built for development use (`live_scanner\`). It can scan only a built-in fictional shop. External website scanning is not authorized and stays disabled until full G2 network security approval and separate Founder authorization. Owner: Program Director. G1 owner: martech-domain-expert.
 
 Detection sources: `docs/reviews/ORT002-R1-martech-domain-expert-report.md` and `ORT003-R2-martech-domain-expert-report.md` (internal reports, not published). Version 2.3 is the one extra revision the Founder authorized (F10).

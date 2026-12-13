@@ -1,25 +1,25 @@
 # MarTech Audit Studio
 
-A tool that checks the marketing tags on a web page and turns what it finds into
-a short list of things to verify. I built it as an experiment in AI-assisted
+A public-facing marketing technology intelligence and measurement assessment tool.
+It looks at the marketing tags a public web page shows to a visitor and turns them
+into a short list of things to verify. I built it as an experiment in AI-assisted
 software development.
 
 It comes in two parts. The public website is a demonstration with made-up data.
-The application that audits real websites runs only on your own computer.
+The application that analyzes real websites runs only on your own computer.
 
 **Website:** https://web-auditor.zarapalevani.com
 
 The website is a demonstration. Every site, ID and request in it is made up, and
 it does not scan anything.
 
-![A real audit in the local application](docs/screenshots/local-audit.png)
+![The local application before an analysis](docs/screenshots/local-app.png)
 
-*The local application after auditing my own demo site. The tag IDs it lists appear
-there as text only, and it says so.*
+*The local application, ready for a website address.*
 
-![Overview screen in light mode](docs/screenshots/overview-light.png)
+![Demonstration overview in light mode](docs/screenshots/overview-light.png)
 
-![Overview screen in dark mode](docs/screenshots/overview-dark.png)
+![Demonstration overview in dark mode](docs/screenshots/overview-dark.png)
 
 | Measurement quality | On a phone |
 |---|---|
@@ -37,48 +37,77 @@ they do well, where they need checking, and how much of my time they need.
 
 ## What it does
 
-You enter the address of a website you are allowed to audit and click Run Audit.
-The application opens that one page once, in a locked-down browser, and reports:
+You enter a website address and click **Analyze Website**. The application opens
+that one page once, in a locked-down browser, and reports:
 
-- marketing tools it saw, such as Google Analytics and Meta Pixel
+- marketing tools it saw, such as Google Analytics and Meta Pixel, with public IDs
 - events that may be counted twice
 - consent signals, recorded as sent
 - other hosts the page tried to reach
 - an action plan that starts with what to verify, with the evidence for each item
-- an HTML or JSON report you can download
+
+You can download the report as HTML or JSON, or save it as a PDF from the print
+button.
 
 The same observations always give the same findings. No AI model is used to run an
-audit or write a report.
+analysis or write a report.
+
+I tested it on my own website, and the Google Analytics and Google Tag Manager IDs
+it reported matched what I had installed. That is one site and two IDs, not proof
+of accuracy elsewhere. The [validation record](docs/evidence/real-site-validation.md)
+says what it covers.
 
 ## What it does not do
 
+It reads only what an ordinary visit to a public page shows. It is not a
+penetration test, a vulnerability scanner or a full review of an analytics setup.
+
 - It does not click, type, accept a consent banner, submit a form or log in.
+- It does not try to get around logins, CAPTCHAs, paywalls or bot protection.
 - It does not show that a vendor received any data.
 - It does not check your vendor accounts or settings.
 - It is not a legal or compliance review.
 - A "Potential issue" is something to check, not a proven fault.
 - "Not observed" does not mean "not installed".
 
+Several detection patterns are assumptions that I have not checked against real
+vendor traffic. Each report lists them.
+
+## When it stops, and your responsibility
+
+- It reads the site's `robots.txt` first. It does not open a page, or a file from
+  that site, that is closed to it. If `robots.txt` cannot be read, it does not open
+  the page.
+- When the site refuses a request, asks it to slow down, or shows a bot check it
+  recognizes, it sends that site nothing more.
+- It identifies itself as `martech-audit-studio-scanner` and sends no cookies.
+
+It cannot read a website's terms of use, and passing these checks does not mean
+you are permitted to analyze that site. Following the site's terms is up to the
+person using the tool. "The site" means the address you enter, with and without
+`www`. Files that a page loads from other host names are fetched as part of the
+page, without checking their `robots.txt`.
+
 It blocks the tracking requests it recognizes. It still loads scripts, style sheets
 and fonts from other sites, so an unrecognized tracker could receive a visit, or
 data placed in a file's address.
 
-Several detection patterns are assumptions that I have not checked against real
-vendor traffic. Each report lists them.
-
 ## How it works
 
 ```mermaid
-flowchart LR
-  you[Your browser] -->|access key, 127.0.0.1 only| server[Local server<br>limits and kill switch]
-  server -->|one audit, hard time limit| worker[Separate worker process]
-  worker --> browser[Headless Chromium]
+flowchart TD
+  you[Your browser] -->|access key, this computer only| server[Local server<br>daily limit and kill switch]
+  server -->|one analysis, hard time limit| worker[Separate worker process]
+  worker --> robots{"Allowed by robots.txt?"}
+  robots -->|no| stop[Stop and say why]
+  robots -->|yes| browser[Headless Chromium]
   browser -->|every request| check[Python checks the address<br>and fetches it]
   browser -.->|anything else| proxy[Proxy that refuses everything]
-  check -->|GET and HEAD, public addresses only| site[Website being audited]
-  worker -->|cleaned evidence| report[Report]
+  check -->|GET and HEAD, public addresses only| site[Website being analyzed]
+  check -->|cleaned evidence| rules[Fixed rules]
+  rules --> report[Report: screen, HTML, JSON, PDF]
 
-  public[Visitors] --> pages[Public demo on Cloudflare Pages<br>static files, no scanning]
+  visitor[Visitor] --> pages[Public demonstration on Cloudflare Pages<br>static files, made-up data, no scanning]
 ```
 
 Safety rules, each covered by tests:
@@ -88,17 +117,20 @@ Safety rules, each covered by tests:
   files and unusual ports are refused.
 - A second layer, a proxy that refuses everything, stops requests the first layer
   never sees. Chromium's own network log shows no other connection and no name lookup.
-- Personal data is removed before analysis. Raw page data is never written to disk.
+- Values that could identify a person are removed or replaced before analysis. Host
+  names are kept as seen. The tool saves no raw page data, and the temporary browser
+  profile is deleted after each analysis.
 - The server accepts connections from this computer only, and needs a key.
 
 ## Cost and hosting
 
-The budget for this project is zero, with no payment details on file for anything.
+The budget for running this project is zero, with no payment details on file for
+any of it.
 
 | Part | Where it runs | Cost |
 |---|---|---|
 | Public demonstration | Cloudflare Pages free plan | $0 |
-| Real audits | Your computer | $0 |
+| Analysis of real websites | Your computer | $0 |
 | Tests and publishing | GitHub Actions, free for public repositories | $0 |
 
 I looked at hosting the scanner and decided against it:
@@ -108,20 +140,23 @@ I looked at hosting the scanner and decided against it:
   rewriting the scanner and its safety layers.
 - Cloudflare's free Zero Trust sign-in asks for payment details during setup.
 
-The trade-off is that nobody else can use the live auditing unless they run it
-themselves. For a portfolio project that is acceptable.
+The trade-off is that nobody else can analyze a real website unless they run the
+application themselves. For a portfolio project that is acceptable.
+
+The zero refers to running the product. Building it used an AI coding assistant,
+and I did not measure that usage in a way I can report.
 
 ## Usage limits
 
-By default the application runs at most 5 audits a day and 100 a month, one at a
-time. Each audit stops after 90 seconds of browsing, 600 requests or 30 MB. To change
-the daily or monthly numbers, create `audit-app-data\config.json`:
+By default the application runs at most 5 analyses a day and 100 a month, one at a
+time. Each stops after 90 seconds of browsing, 600 requests or 30 MB. To change the
+daily or monthly numbers, create `audit-app-data\config.json`:
 
 ```json
 {"daily_limit": 5, "monthly_limit": 100}
 ```
 
-To switch auditing off, even while the application is running:
+To switch analysis off, even while the application is running:
 
 ```
 .venv\Scripts\python.exe -m audit_app.admin stop
@@ -129,64 +164,114 @@ To switch auditing off, even while the application is running:
 
 Use `start` to switch it on again and `status` to see the counts.
 
-## How I built it: Zara's Dev Crew
+## Building and Leading an AI-Powered Development Team
 
-Zara's Dev Crew is my experiment in managing specialized AI agents. I wrote down
-roles, rules and review steps, and an AI coding assistant coordinated the work as
-Program Director. I approved scope, installs and publication.
+I run operations for a living, so I treated this as a staffing problem as much as
+a technical one. I defined 21 AI specialists, wrote down how they should be given
+work and reviewed, and had an AI coding assistant act as Program Director. I kept
+final approval.
 
 [![Organization chart of Zara's Dev Crew](docs/org-chart/org-chart.png)](docs/org-chart/org-chart.pdf)
 
-There are 21 agent definitions in `.claude/agents/`. Six did work on this
-project so far. The other 15 form a specialist pool, available for future
-assignments. The chart is also
-available as [LaTeX](docs/org-chart/org-chart.tex) and
-[PDF](docs/org-chart/org-chart.pdf).
+The definitions are in `.claude/agents/`, and the chart is also available as
+[LaTeX](docs/org-chart/org-chart.tex) and [PDF](docs/org-chart/org-chart.pdf).
 
-## What I learned
+### Allocating specialists
 
-- **Separate reviewers were worth it.** Review found a privacy leak and a false
-  high-severity duplicate. The first security review of the scanner failed,
-  because a redirect could reach files on the computer.
-- **Real pages find real bugs.** A test page that submitted a form by itself
-  stopped the whole audit, although the submission was correctly blocked.
-- **Test the safety assumptions.** I expected blocking requests in the browser to
-  be enough. A test showed it was not, so the design needs a second layer that
-  denies everything.
-- **Subject knowledge matters.** A proposed test step could have created a real
-  order. A review by the marketing technology specialist replaced it.
-- **Check what the product says about itself.** Review caught website wording
-  that claimed more than had been verified.
-- **Assign by need.** A few roles did the work on this version. The rest wait in
-  the specialist pool until an assignment calls for them.
-- **Approvals need design too.** Approving every routine step used too much of my
-  time. I kept approval for cost, installs, risk, scope and publication.
+Six of the 21 did work. The other 15 form a specialist pool, available for future
+assignments. A roster is a list of options, not a team that all needs to be busy.
+I matched model cost to the job: a cheaper model for structured, routine work and a
+stronger one for engineering and review.
+
+In the second version the coordinating assistant wrote the code itself and used a
+specialist mainly for independent security review. The changes touched the same
+files and depended on each other, so splitting them would have added handoffs.
+
+### Delegation and accountability
+
+Each assignment was meant to state the objective, inputs, expected output and
+acceptance criteria. Each deliverable had one owner and a limit of two revisions
+before it came back to me. Specialist reports were saved word for word, so a
+reviewer could read the original and not a summary of it. Accountability stayed
+with me: an agent can recommend a release, but it cannot approve one.
+
+### Independent review
+
+Reviewers did not review their own work. This was the part with the clearest
+return. Review found a privacy leak, a false high-severity duplicate, a redirect
+that could reach files on the computer, and wording that claimed all tracking was
+blocked when it was not.
+
+Review was not enough by itself. Tests caught a page that stalled an analysis by
+submitting a form. Looking at the printed pages caught a PDF of a real website
+headed "SYNTHETIC DATA". The reviewers mostly read code, so they are not a
+substitute for running it and reading what comes out.
+
+### Governance
+
+Rules are useful when they protect something specific: no publishing without
+approval, no spending, no scanning of private networks. Rules also grow. Early on,
+planning documents and readiness reports were piling up ahead of the product, and
+I stopped that. I also learned to check the files, not only the status report. The
+assistant once told me a change had not been applied when it had.
+
+### Approval bottlenecks
+
+I started by approving nearly every routine step. That made me the slowest part of
+the process and taught me to approve without reading closely, which is worse than
+not being asked. I changed the rule: I decide on cost, installs, security risk,
+scope, destructive actions and publication. Ordinary engineering decisions go
+ahead without me.
+
+### Cost management
+
+The hard limit shaped the design. Hosting the scanner would have meant a paid plan
+or payment details, so real analysis runs on the user's computer and the public
+site is a static demonstration. I accepted less reach to keep the cost at zero.
+
+### What multiple agents did and did not prove
+
+What I saw: separate roles made it easier to ask for one thing at a time, and an
+independent reviewer found problems the builder had missed. Subject knowledge
+helped too. A marketing technology review replaced a test step that could have
+created a real order.
+
+What I cannot claim: I did not build the same product with a single agent, and I
+did not track time or cost in a comparable way. I have no evidence that 21 agents,
+or six, were faster, cheaper or better than one capable assistant with good review.
+Coordination has its own costs: handoffs lose context, reviews take time, and more
+reports do not mean more progress. My working view is to start with one builder,
+add an independent reviewer where mistakes are expensive, and add other
+specialists only when a task needs them.
 
 ## Project layout
 
 | Folder | What is in it |
 |---|---|
-| `audit_app/` | The local application: server, limits and the audit worker. |
-| `audit_studio/` | The audit engine (Python). It has no networking code. |
+| `audit_app/` | The local application: server, limits and the worker. |
+| `audit_studio/` | The analysis engine (Python). It has no networking code. |
 | `live_scanner/` | The locked-down browser scanner. |
-| `web/` | The website, used by both the demo and the application. |
+| `web/` | The website, used by both the demonstration and the application. |
 | `tests/` | Automated tests. |
 | `docs/` | Requirements, design notes, chart, screenshots and test results. |
 | `prototype/` | An early network safety experiment. |
 
 Test results are in [docs/evidence](docs/evidence/): the
-[test log](docs/evidence/clean-install-and-tests.txt) from a clean installation
-and a [dependency check](docs/evidence/dependency-check.txt).
+[test log](docs/evidence/clean-install-and-tests.txt) from a clean installation,
+a [dependency check](docs/evidence/dependency-check.txt) and the
+[validation record](docs/evidence/real-site-validation.md).
 
 Some internal review reports and management records are mentioned in the project
 documents but are not published.
 
 ## Known limits
 
-- Live auditing has been run against very little real traffic so far. Expect pages
-  that it reads incompletely or cannot read.
+- Real websites tested so far are very few. Expect pages that are read incompletely
+  or cannot be read.
 - Some sites serve something different, or nothing, to an automated visitor.
+- A bot check or paywall that looks like an ordinary page may be analyzed as one.
 - A page is not scrolled, so tags that wait for scrolling are missed.
+- The security review and tests are not a security certification.
 - The `"synthetic": true` label is taken on trust. Use only files the demo or tests made.
 - Privacy cleaning judges by shape. A name in a host name, or a phone number used as a
   platform ID or LinkedIn conversion ID, could be kept. An all-digit host is not redacted.
@@ -242,6 +327,16 @@ Run the tests:
 A test marked "skipped" did not run. Some scanner tests are skipped if Playwright or
 openssl is missing.
 
+### Analyze a real website
+
+```
+.venv\Scripts\python.exe -m audit_app
+```
+
+Open the link it prints, which includes your access key. Press Ctrl+C to stop.
+To keep the same key between runs, set `AUDIT_ACCESS_KEY` to 24 or more random
+characters.
+
 ### Offline demo
 
 Create a made-up observation file, turn it into a report, then open
@@ -258,10 +353,9 @@ Results older than 30 days are deleted each time you run `analyze`. To do it on 
 .venv\Scripts\python.exe -m audit_studio delete-expired
 ```
 
-Only files the tool wrote are deleted.
-
-The number the command hands back when it finishes (the exit code) means:
-0 complete, 2 refused (bad input or command), 3 partial scan, 4 failed scan.
+Only files the tool wrote are deleted. The number the command hands back when it
+finishes (the exit code) means: 0 complete, 2 refused (bad input or command),
+3 partial scan, 4 failed scan.
 
 ### Website on your computer
 
@@ -271,18 +365,6 @@ The number the command hands back when it finishes (the exit code) means:
 ```
 
 Open http://127.0.0.1:8000. Press Ctrl+C to stop. More in [web/README.md](web/README.md).
-
-### Audit a real website
-
-Only audit websites you own or have permission to audit.
-
-```
-.venv\Scripts\python.exe -m audit_app
-```
-
-Open the link it prints, which includes your access key. Press Ctrl+C to stop.
-To keep the same key between runs, set `AUDIT_ACCESS_KEY` to 24 or more random
-characters.
 
 ### If something goes wrong
 

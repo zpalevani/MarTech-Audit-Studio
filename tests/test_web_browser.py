@@ -126,7 +126,7 @@ def load(site, name):
 
 def run_demo(page, scenario_id):
     page.get_by_role("radio", name=NAMES[scenario_id]).check()
-    page.get_by_role("button", name="Run Demo Audit").click()
+    page.get_by_role("button", name="Analyze Demo Site").click()
     expect(page.locator("#report")).to_be_visible()
 
 
@@ -189,8 +189,8 @@ def test_run_demo_shows_the_scenario_data(open_page, site, scenario_id):
 
 def test_replay_with_motion_and_changing_scenario_hides_the_old_result(open_page):
     page = open_page(motion="no-preference")
-    page.get_by_role("button", name="Run Demo Audit").click()
-    expect(page.get_by_role("button", name="Run Demo Audit")).to_be_disabled()
+    page.get_by_role("button", name="Analyze Demo Site").click()
+    expect(page.get_by_role("button", name="Analyze Demo Site")).to_be_disabled()
     expect(page.locator("#report")).to_be_visible()
     expect(page.locator("#replay li")).to_have_count(4)
     page.get_by_role("radio", name=NAMES["tidy-site"]).check()
@@ -393,7 +393,7 @@ def test_report_and_download_links_resolve(open_page, site, scenario_id):
         assert download.value.suggested_filename == Path(relative).name
         assert Path(download.value.path()).read_bytes() == (site / relative).read_bytes()
     page.click("#open-report")
-    expect(page.locator("h1")).to_have_text("MarTech audit report")
+    expect(page.locator("h1")).to_have_text("MarTech analysis report")
     # The report's own style block must survive the site's security header.
     assert page.locator(".notice").evaluate("n => getComputedStyle(n).backgroundColor") == "rgb(255, 243, 205)"
 
@@ -530,7 +530,7 @@ def test_audit_view_prints_everything_even_when_filtered(open_page, site, artifa
     path = artifacts / f"audit-{scenario_id}-{scheme}.pdf"
     page.pdf(path=path, format="A4", print_background=True)
     assert_complete_pdf(path, report)
-    assert squash("Run a demo audit") not in pdf_text(path.read_bytes())
+    assert squash("Analyze a website") not in pdf_text(path.read_bytes())
     # Printing leaves the screen as it was.
     assert visible_finding_ids(page) == shown
     assert page.locator("#report details[open]").count() == 0
@@ -588,7 +588,7 @@ def test_full_report_opens_in_the_chosen_theme(open_page):
     page.get_by_role("button", name="Switch to dark mode").click()
     run_demo(page, "online-shop")
     page.click("#open-report")
-    expect(page.locator("h1")).to_have_text("MarTech audit report")
+    expect(page.locator("h1")).to_have_text("MarTech analysis report")
     assert background(page) == "rgb(16, 17, 19)"
 
 

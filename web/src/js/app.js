@@ -1,4 +1,4 @@
-// Scenario picker and the "Run Demo Audit" replay of precomputed results.
+// Scenario picker and the "Analyze Demo Site" replay of precomputed results.
 import { element, replaceContent, setText } from "./dom.js";
 import { setUpFilters } from "./findings.js";
 import { setUpLive } from "./live.js";
@@ -74,7 +74,7 @@ function choose(scenario) {
   // A result left on screen would belong to the previously chosen site.
   document.getElementById("report").hidden = true;
   document.getElementById("replay").hidden = true;
-  setText("status", `Selected: ${scenario.name}. Press Run Demo Audit.`);
+  setText("status", `Selected: ${scenario.name}. Press Analyze Demo Site.`);
 }
 
 function scenarioChoice(scenario, isFirst) {

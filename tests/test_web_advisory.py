@@ -112,7 +112,7 @@ def test_partial_scan_asks_to_complete_the_checks(site):
 
 def test_headline_and_replay_wording(site):
     index = page_text(site, "index.html")
-    assert "Run Demo Audit" in index and "Nothing is scanned" in index
+    assert "Analyze Demo Site" in index and "Nothing is scanned" in index
     assert "not confirmed needs" in index
     script = (site / "js" / "app.js").read_text(encoding="utf-8")
     assert "prefers-reduced-motion: reduce" in script and "Nothing is being scanned" in script
@@ -128,7 +128,7 @@ def test_behind_the_build_shows_names_and_tiers_only(site):
         assert f'<tr class="used"><th scope="row">{name}</th>' in page
     text = page_text(site, "behind.html")
     for fact in [
-        "This public website does not scan anything", "Some network routes are untested",
+        "This public website does not scan anything", "not a security certification",
         "Several detection patterns are assumed", "An AI assistant coordinates the specialists",
     ]:
         assert fact in text

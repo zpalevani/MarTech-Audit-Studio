@@ -66,12 +66,12 @@ class Quota:
         with self.lock:
             try:
                 if self.stopped():
-                    raise LimitReached("Audits are switched off.")
+                    raise LimitReached("Analyses are switched off.")
                 usage = self.usage()
                 if usage["day_total"] >= self.config["daily_limit"]:
-                    raise LimitReached("Today's audit limit is reached. It resets at 00:00 UTC.")
+                    raise LimitReached("Today's analysis limit is reached. It resets at 00:00 UTC.")
                 if usage["month_total"] >= self.config["monthly_limit"]:
-                    raise LimitReached("This month's audit limit is reached.")
+                    raise LimitReached("This month's analysis limit is reached.")
                 usage["day_total"] += 1
                 usage["month_total"] += 1
                 self.folder.mkdir(exist_ok=True)
@@ -79,4 +79,4 @@ class Quota:
                 temporary.write_text(json.dumps(usage, indent=2), encoding="utf-8")
                 os.replace(temporary, self.folder / "usage.json")
             except (OSError, ValueError, KeyError, TypeError, AttributeError):
-                raise LimitReached("The usage record could not be read, so audits are paused.") from None
+                raise LimitReached("The usage record could not be read, so analyses are paused.") from None

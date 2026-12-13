@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Marketing technology advisory product demonstration, using synthetic data only.">
+  <meta name="description" content="Public-facing marketing technology intelligence and measurement assessment. This website is a demonstration using synthetic data.">
   <title>MarTech Audit Studio</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css">
@@ -39,28 +39,26 @@
     </nav>
     <div class="workspace">
   <main id="main">
-    <h1>Tag audit</h1>
+    <h1>Tag analysis</h1>
 
     <!-- The local application shows the address form. The public website shows the demo. -->
     <section id="audit" class="toolbar" aria-labelledby="audit-title">
-      <h2 id="audit-title" class="visually-hidden">Run an audit</h2>
+      <h2 id="audit-title" class="visually-hidden">Analyze a website</h2>
       <form id="live-form" class="live-form" hidden>
         <label for="url">Website address</label>
         <input id="url" type="text" inputmode="url" autocomplete="url" maxlength="2000" required
           placeholder="https://www.example.com">
-        <label class="check"><input id="authorized" type="checkbox" required>
-          I own this website or have permission to audit it</label>
         <label id="key-field" hidden>Access key <input id="access-key" type="password" autocomplete="off"></label>
-        <button type="submit" id="run-live" class="button">Run Audit</button>
-        <p class="hint">One page is opened once. Nothing is clicked or submitted, and tracking requests
-          are blocked.</p>
+        <button type="submit" id="run-live" class="button">Analyze Website</button>
+        <p class="hint">This tool examines publicly accessible marketing technology signals. It does not
+          access private systems, test vulnerabilities or bypass website restrictions.</p>
       </form>
       <div id="demo-controls" class="demo-controls">
       <fieldset class="scenarios">
         <legend>Demo site</legend>
         <div id="scenario-picker" class="scenario-grid"></div>
       </fieldset>
-      <button type="button" id="run" class="button" disabled>Run Demo Audit</button>
+      <button type="button" id="run" class="button" disabled>Analyze Demo Site</button>
       <p class="hint">Results were computed in advance from invented data. Nothing is scanned:
         this public website does not scan anything.</p>
       </div>

@@ -3,8 +3,8 @@
 from audit_studio import platforms
 from live_scanner.address_guard import Refused, parse_url
 
-# NOT APPROVED. This list only serves the demo shop. A real list needs citations,
-# security review and Founder approval before use.
+# Tag loaders that may be fetched from their vendors. For real websites, is_allowed
+# also lets through scripts, style sheets and fonts from other hosts.
 ALLOW_LIST_VERSION = "demo-1"
 VENDOR_LIBRARIES = frozenset({
     ("www.googletagmanager.com", "/gtm.js"),

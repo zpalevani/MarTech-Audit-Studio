@@ -9,6 +9,7 @@ import pytest
 from audit_app.jobs import worker_environment
 from audit_app.worker import audit
 from live_scanner import browser, public_network
+from live_scanner import robots as robots_file
 from live_scanner.address_guard import Refused, check_target, parse_url
 from live_scanner.allow_list import is_allowed
 from live_scanner.fixture_network import FixtureNetwork, find_openssl
@@ -209,5 +210,117 @@ def test_webrtc_over_tcp_cannot_get_past_the_proxy():
                 plain.close()
             assert connections_waiting(decoy) > 0, "control connected to nothing"
 
-            audit("https://www.shop.example/", network, settle_ms=3000)
+            report = audit("https://www.shop.example/", network, settle_ms=3000)["report"]
+        assert report["coverage"]["scan_status"] == "complete"  # the page really ran
         assert connections_waiting(decoy) == 0
+
+
+def site_with(robots, page=PAGE, status=200, headers=None):
+    pages = {"/": (status, {"Content-Type": "text/html", **(headers or {})}, page)}
+    if robots is not None:
+        status_code, text = robots
+        pages["/robots.txt"] = (status_code, {}, text)
+    return {"www.shop.example": pages}
+
+
+def analyze_site(sites):
+    with PublicStandIn(sites) as network:
+        report = audit("https://www.shop.example/", network, settle_ms=500)["report"]
+        return report, [r["path"] for r in network.requests]
+
+
+@pytest.mark.parametrize("robots", [
+    (200, b"User-agent: *\nDisallow: /"),
+    (200, b"User-agent: martech-audit-studio-scanner\nDisallow: /$"),
+])
+def test_a_page_closed_by_robots_is_never_requested(robots):
+    report, paths = analyze_site(site_with(robots))
+    assert report["coverage"]["reasons"] == ["robots_disallowed"] and paths == ["/robots.txt"]
+    assert report["coverage"]["scan_status"] == "failed" and report["findings"] is not None
+
+
+@pytest.mark.parametrize("status, headers, reason", [
+    (401, {}, "access_denied"), (403, {}, "access_denied"), (429, {}, "access_denied"),
+    (200, {"cf-mitigated": "challenge"}, "bot_challenge"),
+])
+def test_a_refusal_or_challenge_ends_the_analysis(status, headers, reason):
+    report, paths = analyze_site(site_with(None, status=status, headers=headers))
+    assert report["coverage"]["reasons"] == [reason]
+    assert paths == ["/robots.txt", "/"]  # asked once, not retried
+
+
+def test_the_sites_own_closed_files_are_not_fetched():
+    sites = site_with((200, b"User-agent: *\nDisallow: /private/"),
+                      b'<!doctype html><script src="/private/app.js"></script>')
+    report, paths = analyze_site(sites)
+    assert "/private/app.js" not in paths
+    assert "robots_restricted" in report["coverage"]["reasons"]
+
+
+@pytest.mark.parametrize("path, allowed", [
+    ("/", True), ("/shop/a", False), ("/shop/open/a", True), ("/a.pdf", False), ("/a.pdf?x=1", True),
+    ("/search?q=1", False),
+])
+def test_robots_rules_follow_the_longest_match_and_wildcards(path, allowed):
+    rules = robots_file.parse("User-agent: other\nDisallow: /\n\nUser-agent: *\n"
+                              "Disallow: /shop/ # comment\nAllow: /shop/open/\n"
+                              "Disallow: /*.pdf$\nDisallow: /*?q=\n")
+    assert robots_file.is_allowed(rules, path) is allowed
+
+
+def test_a_hostile_robots_file_cannot_stall_matching():
+    assert robots_file.is_allowed(((False, "/" + "a*" * 1000 + "b"),), "/" + "a" * 8000)
+
+
+@pytest.mark.parametrize("status", [403, 429, 500])
+def test_an_unreadable_robots_file_closes_the_site(status):
+    report, paths = analyze_site(site_with((status, b"")))
+    assert report["coverage"]["reasons"] == ["robots_unreadable"] and paths == ["/robots.txt"]
+
+
+CLOSED = (200, b"User-agent: *\nDisallow: /private/")
+
+
+def test_the_page_cannot_move_itself_to_a_closed_address():
+    report, paths = analyze_site(site_with(
+        CLOSED, b'<!doctype html><script>setTimeout(() => location = "/private/", 100)</script>'))
+    assert "/" in paths and "/private/" not in paths
+    assert "robots_restricted" in report["coverage"]["reasons"]
+
+
+def test_a_redirect_cannot_lead_a_site_file_to_a_closed_address():
+    sites = site_with(CLOSED, b'<!doctype html><script src="/app.js"></script>')
+    sites["www.shop.example"]["/app.js"] = (302, {"Location": "/open/../private/app.js"}, b"")
+    report, paths = analyze_site(sites)
+    assert "/app.js" in paths and not any("private" in path for path in paths)
+    assert "robots_restricted" in report["coverage"]["reasons"]
+
+
+def test_nothing_more_is_sent_after_the_site_refuses_a_request():
+    page = (b'<!doctype html><body><script src="/a.js" onerror="'
+            b"const next = document.createElement('script'); next.src = '/b.js';"
+            b"document.body.append(next); setTimeout(() => location = '/again', 100)"
+            b'"></script></body>')
+    sites = site_with(None, page)
+    sites["www.shop.example"]["/a.js"] = (403, {}, b"")
+    report, paths = analyze_site(sites)
+    assert paths == ["/robots.txt", "/", "/a.js"]
+    assert "access_restricted" in report["coverage"]["reasons"]
+
+
+@pytest.mark.parametrize("path", [
+    "/open/../private/a", "/open/%2e%2e/private/a", "/%70rivate/a", "/caf%c3%a9", "/café",
+])
+def test_unusual_spellings_do_not_open_a_closed_address(path):
+    rules = robots_file.parse("User-agent: *\nDisallow: /private/\nDisallow: /café\n")
+    assert not robots_file.is_allowed(rules, path)
+
+
+def test_too_many_rules_close_the_site_instead_of_being_dropped():
+    many = "User-agent: *\n" + "Disallow: /x\n" * (robots_file.MAX_RULES + 1)
+    assert robots_file.parse(many) == robots_file.DENY_ALL
+
+
+def test_a_crafted_robots_file_cannot_multiply_its_rules():
+    crafted = "User-agent: *\n" * 20000 + "Disallow: /x\n" * 100
+    assert len(robots_file.parse(crafted)) == 100

@@ -12,7 +12,7 @@ from web.build import build
 
 def main():
     parser = argparse.ArgumentParser(prog="python -m audit_app",
-                                     description="Audit websites you are authorized to audit.")
+                                     description="Analyze public marketing technology signals on a website.")
     parser.add_argument("--port", type=int, default=8787)
     arguments = parser.parse_args()
 

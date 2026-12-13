@@ -52,6 +52,19 @@
     </ol>
     <p>The same input gives the same findings. No AI model is used to produce a report.</p>
 
+    <h2>What is analyzed, and when it stops</h2>
+    <p>The local application reads only what an ordinary visit to a public page makes visible: tags,
+      technology providers, tracking identifiers, consent signals and network requests. It is not a
+      penetration test, a vulnerability scan or a full review of an analytics setup.</p>
+    <ul>
+      <li>It reads the site's robots.txt and does not open a page or site file that is closed to it.</li>
+      <li>When a site refuses a request, asks it to slow down or shows a bot check it recognizes, it
+        sends that site nothing more. It does not try to get around logins, CAPTCHAs, paywalls or
+        bot protection.</li>
+      <li>It clicks nothing, submits no forms and sends no cookies.</li>
+      <li>It cannot read a site's terms of use. The person using it is responsible for following them.</li>
+    </ul>
+
     <h2>Ratings</h2>
     <dl>
       <dt>Severity</dt>

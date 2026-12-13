@@ -49,11 +49,11 @@ def run_audit(url, seconds=HARD_LIMIT_SECONDS):
         stop_process_tree(process)
         process.communicate()
         remove_leftovers()
-        raise AuditFailed("The audit took too long and was stopped.") from None
+        raise AuditFailed("The analysis took too long and was stopped.") from None
     try:
         answer = json.loads(output)
     except ValueError:
-        raise AuditFailed("The audit stopped unexpectedly.") from None
+        raise AuditFailed("The analysis stopped unexpectedly.") from None
     if not answer.pop("ok", False):
-        raise AuditFailed(answer.get("message", "The audit failed."))
+        raise AuditFailed(answer.get("message", "The analysis failed."))
     return answer

@@ -9,7 +9,7 @@ function row(cellTag, values) {
 
 function blockedTable(blocked) {
   if (blocked === null) {
-    return element("p", "Blocked requests: not checked. The page could not be audited.");
+    return element("p", "Blocked requests: not checked. The page could not be analyzed.");
   }
   if (!blocked.length) {
     return element("p", "No blocked requests were recorded.");
