@@ -3,51 +3,67 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Behind the Build: MarTech Audit Studio</title>
+  <title>Zara's Dev Crew: MarTech Audit Studio</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css">
+  <script src="js/theme.js"></script>
+  <script src="js/shell.js"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
-  <header class="site-header">
-    <span class="brand">MarTech Audit Studio <span class="tag">Synthetic data demo</span></span>
-    <nav aria-label="Main">
-      <a href="index.html">Audit demo</a>
-      <a href="method.html">Method and limitations</a>
-      <a href="behind.html" aria-current="page">Behind the Build</a>
-    </nav>
+  <header class="topbar">
+    <button type="button" id="sidebar-toggle" class="icon-button no-print" aria-controls="sidebar" aria-expanded="true" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+    </button>
+    <span class="brand">MarTech Audit Studio</span>
+    <span class="tag">Synthetic data demo</span>
+    <button type="button" id="theme-toggle" class="icon-button theme-toggle no-print" hidden>
+      <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+    </button>
   </header>
-
+  <div class="shell">
+    <nav id="sidebar" class="sidebar no-print" aria-label="Main">
+      <ul>
+        <li><a href="index.html#overview">Overview</a></li>
+        <li><a href="index.html#technology">Technology Inventory</a></li>
+        <li><a href="index.html#quality">Measurement Quality</a></li>
+        <li><a href="index.html#consent-signals">Consent Signals</a></li>
+        <li><a href="index.html#plan">Action Plan</a></li>
+        <li><a href="index.html#reports">Reports</a></li>
+        <li class="group-start"><a href="method.html">Methodology</a></li>
+        <li><a href="behind.html" aria-current="page">Zara's Dev Crew</a></li>
+      </ul>
+    </nav>
+    <div class="workspace">
   <main id="main">
-    <section class="hero">
-      <h1>Behind the Build</h1>
-      <p class="lead">How this product was built with AI agents under human approval, what independent
-        review changed, and what is not done yet.</p>
-    </section>
+    <h1>Zara's Dev Crew</h1>
+    <p>I built this as a practical experiment: could I direct specialized AI agents to make
+      a working product, and where would they need checking?</p>
 
     <section class="section" aria-labelledby="flow-title">
       <h2 id="flow-title">How the work is run</h2>
       <ol class="flow">
-        <li><strong>Founder</strong><span>Approves scope and release.</span></li>
+        <li><strong>Founder</strong><span>I approve scope and release.</span></li>
         <li><strong>Program Director</strong><span>An AI assistant coordinates the specialists.</span></li>
-        <li><strong>Specialists</strong><span>Build.</span></li>
-        <li><strong>Independent reviewers</strong><span>Check.</span></li>
+        <li><strong>Specialists</strong><span>Each has one kind of job.</span></li>
+        <li><strong>Independent reviewers</strong><span>They did not write what they review.</span></li>
       </ol>
     </section>
 
     <section class="section" aria-labelledby="achievements-title">
-      <h2 id="achievements-title">What review and testing changed</h2>
-      <ul class="grid">
-        <li class="card">Independent review caught a privacy leak and a false high-severity duplicate. Both were fixed.</li>
-        <li class="card">A network safety test showed that browser request blocking alone was insufficient, so the design now requires a second deny-all layer, not yet approved for live use.</li>
-        <li class="card">Domain review replaced a test step that could have created a real order.</li>
-        <li class="card">Automated tests cover the offline engine. Independent reviewers checked the code by reading it.</li>
+      <h2 id="achievements-title">What I learned</h2>
+      <ul class="rows">
+        <li>Separate reviewers were worth it. They caught a privacy leak and a false high-severity duplicate. Both were fixed.</li>
+        <li>Safety assumptions need a test. Blocking requests in the browser was not enough, so the design needs a second layer that denies everything. It is not approved for live use.</li>
+        <li>Subject knowledge matters. A review replaced a test step that could have created a real order.</li>
+        <li>Automated tests cover the engine and the website. The reviewers checked the code by reading it.</li>
       </ul>
     </section>
 
     <section class="section" aria-labelledby="open-title">
       <h2 id="open-title">What is not done</h2>
-      <ul class="panel compact">
+      <ul class="rows">
         <li>Live website scanning is disabled.</li>
         <li>Some network routes are untested.</li>
         <li>Several detection patterns are assumed.</li>
@@ -56,7 +72,7 @@
 
     <section class="section" aria-labelledby="agents-title">
       <h2 id="agents-title">The agent roster</h2>
-      <p>The project has <!-- agent-count --> agent definitions. Five have done work so far. The others
+      <p>The project has <!-- agent-count --> agent definitions. Six have done work so far. The others
         are available, not used.</p>
       <div class="table-scroll" tabindex="0" role="region" aria-label="Agent roster">
         <table>
@@ -68,9 +84,10 @@
       </div>
     </section>
   </main>
-
-  <footer class="site-footer">
-    <p>A portfolio project by Zara Palevani &middot; Zara's Dev Crew</p>
-  </footer>
+      <footer class="site-footer">
+        <p>Designed by Zara Palevani | Built with Zara's Dev Crew</p>
+      </footer>
+    </div>
+  </div>
 </body>
 </html>

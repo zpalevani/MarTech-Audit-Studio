@@ -7,7 +7,7 @@ AGENTS = Path(__file__).resolve().parent.parent / ".claude" / "agents"
 
 USED_SO_FAR = {
     "martech-domain-expert", "product-architect", "security-reviewer", "qa-reviewer",
-    "cli-developer",
+    "cli-developer", "documentation-engineer",
 }
 
 

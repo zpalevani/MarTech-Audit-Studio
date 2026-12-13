@@ -1,65 +1,104 @@
 # MarTech Audit Studio
 
-**From marketing technology signals to actionable business intelligence.**
+A tool that checks the marketing tags on a web page and turns what it finds into
+a short list of things to verify. I built it as an experiment in AI-assisted
+software development.
 
-A product by Zara's Dev Crew. Founder and product owner: Zara Palevani.
+**Website:** https://web-auditor.zarapalevani.com
 
-A marketing technology audit turned into a repeatable product: it lists the tags
-a page uses, flags possible double counting, records consent signals, and turns
-them into a prioritized action plan. Every example in this repository is
-**synthetic**. No real website was audited.
+The website is a demonstration. Every site, ID and request in it is made up, and
+it does not scan anything.
 
-**Live demo:** https://web-auditor.pages.dev
+![Overview screen in light mode](docs/screenshots/overview-light.png)
 
-![Executive summary of a demo audit](docs/screenshots/executive-summary.png)
+![Overview screen in dark mode](docs/screenshots/overview-dark.png)
 
-| Audit report | On a phone |
+| Measurement quality | On a phone |
 |---|---|
-| ![Tag inventory in the report](docs/screenshots/report-inventory.png) | <img src="docs/screenshots/report-phone.png" alt="Report on a phone" width="240"> |
+| ![List of findings](docs/screenshots/measurement-quality-light.png) | <img src="docs/screenshots/phone-overview.png" alt="Overview on a phone" width="240"> |
 
-## Zara's Dev Crew
+## Why I built it
 
-[![Organization chart of Zara's Dev Crew](docs/org-chart/org-chart.png)](docs/org-chart/org-chart.pdf)
+I work in business operations and technology. Checking a website's marketing tags
+is usually manual work: open the page, look at what it sends, note what looks
+wrong, and explain why it matters. I wanted to see whether that could become a
+repeatable product.
 
-Chart source: [LaTeX](docs/org-chart/org-chart.tex), also as
-[PDF](docs/org-chart/org-chart.pdf) and [PNG](docs/org-chart/org-chart.png).
-
-## How it is built
-
-- `audit_studio/`: the offline audit engine (Python). It has no networking code.
-- `live_scanner/`: a browser-based scanner, limited to a built-in fictional shop.
-- `web/`: the static demonstration website.
-- `tests/`: automated tests. On 12 December 2026, 396 tests passed on a clean
-  installation: [full log](docs/evidence/clean-install-and-tests.txt) and
-  [dependency check](docs/evidence/dependency-check.txt).
-- `.claude/agents/`: the AI specialist definitions. An AI assistant coordinated
-  them; the chart above shows which ones did work.
-
-Some internal review reports and management records are mentioned in the project
-documents but are not published.
-
-Third-party material is credited in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
-No open-source license is granted for the rest of this repository.
+I also wanted to find out what it takes to direct AI agents on a real build: what
+they do well, where they need checking, and how much of my time they need.
 
 ## What it does
 
-It reads an "observation file": a record of what a web page tried to load and send.
-From that it makes a report listing marketing tags (Google Analytics, Meta Pixel
-and others), possible double counting, and consent signals.
+The engine reads a record of what a page tried to load and send. From that record
+it produces:
 
-- `report.html`: open it in a browser.
-- `report.json`: the same findings, for other programs.
-- `evidence.json`: the cleaned data the findings are based on.
+- a list of marketing tools seen, such as Google Analytics and Meta Pixel
+- events that may be counted twice
+- consent signals, recorded as sent
+- an action plan that starts with what to verify
+- HTML and JSON reports
+
+The same input always gives the same findings. No AI model is used to produce a
+report.
 
 ## What it does not do
 
-- The offline tool does not visit or scan any website. It only accepts made-up (synthetic) files.
-- The live scanner can only scan a built-in fictional shop on this computer (see below).
-- It does not show that data was sent or received.
-- It does not check legal compliance or your vendor accounts.
-- A "Potential issue" is something to check, not a proven defect.
+- It does not scan real websites. That is switched off.
+- It does not show that a vendor received any data.
+- It does not check your vendor accounts or settings.
+- It is not a legal or compliance review.
+- A "Potential issue" is something to check, not a proven fault.
 - "Not observed" does not mean "not installed".
-- Several detection patterns are still assumptions. Each report lists them.
+
+Several detection patterns are assumptions that I have not checked against real
+vendor traffic. Each report lists them.
+
+## How I built it: Zara's Dev Crew
+
+Zara's Dev Crew is my experiment in managing specialized AI agents. I wrote down
+roles, rules and review steps, and an AI coding assistant coordinated the work as
+Program Director. I approved scope, installs and publication.
+
+[![Organization chart of Zara's Dev Crew](docs/org-chart/org-chart.png)](docs/org-chart/org-chart.pdf)
+
+There are 21 agent definitions in `.claude/agents/`. Six did work on this
+project. The other 15 are defined but were never needed. The chart is also
+available as [LaTeX](docs/org-chart/org-chart.tex) and
+[PDF](docs/org-chart/org-chart.pdf).
+
+## What I learned
+
+- **Separate reviewers were worth it.** Review found a privacy leak and a false
+  high-severity duplicate. The first security review of the scanner failed,
+  because a redirect could reach files on the computer.
+- **Test the safety assumptions.** I expected blocking requests in the browser to
+  be enough. A test showed it was not, so the design needs a second layer that
+  denies everything.
+- **Subject knowledge matters.** A proposed test step could have created a real
+  order. A review by the marketing technology specialist replaced it.
+- **Check what the product says about itself.** Review caught website wording
+  that claimed more than had been verified.
+- **More agents did not mean more progress.** A few roles did the work.
+- **Approvals need design too.** Approving every routine step used too much of my
+  time. I kept approval for cost, installs, risk, scope and publication.
+
+## Project layout
+
+| Folder | What is in it |
+|---|---|
+| `audit_studio/` | The audit engine (Python). It has no networking code. |
+| `live_scanner/` | A browser scanner limited to a built-in fictional shop. |
+| `web/` | The demonstration website. |
+| `tests/` | Automated tests. |
+| `docs/` | Requirements, design notes, chart, screenshots and test results. |
+| `prototype/` | An early network safety experiment. |
+
+Test results are in [docs/evidence](docs/evidence/): the
+[test log](docs/evidence/clean-install-and-tests.txt) from a clean installation
+and a [dependency check](docs/evidence/dependency-check.txt).
+
+Some internal review reports and management records are mentioned in the project
+documents but are not published.
 
 ## Known limits
 
@@ -77,46 +116,39 @@ and others), possible double counting, and consent signals.
 - One failed library turns every unseen platform into "Could not check".
 - The test that forbids network libraries uses a list, so it cannot catch every way.
 - Package versions are pinned but not hash-checked. The vulnerability check is a
-  point-in-time lookup: see [docs/evidence](docs/evidence/).
+  point-in-time lookup.
 - The website and reports were tested in Chromium only, not Firefox, Safari,
   screen readers or real phones.
 - Setup steps are written and tested for Windows only.
 
-## Set up from a fresh copy (once)
+## Run it yourself
 
-You need these three things first. Install them in this order.
+You need these first, in this order.
 
 1. **Python 3.13** from python.org. In the installer, tick the box that adds Python
    to PATH. Check it: open PowerShell and run `python --version`. It should show 3.13.
 2. **Git for Windows** from git-scm.com. The live scanner demo uses the `openssl`
-   program that comes with it. You do not need to use Git itself for this.
-3. **A copy of the project folder.** Open it in PowerShell: in File Explorer, click
-   the address bar, type `powershell`, and press Enter.
+   program that comes with it.
+3. **A copy of the project folder.** In File Explorer, open it, click the address
+   bar, type `powershell`, and press Enter.
 
-Then run these steps in that PowerShell window, from the project folder. They use the
-full path to Python inside the project, so you do not need to "activate" anything.
+Then run these in that PowerShell window. They use the Python inside the project,
+so you do not need to "activate" anything.
 
-**Step 1. Create the private Python folder (`.venv`).** This is a folder for this
-project's Python add-ons. Skip it if `.venv` already exists.
+Create a private Python folder for this project (skip if `.venv` exists):
 
 ```
 python -m venv .venv
 ```
 
-**Step 2. Install the packages.** This downloads them from the internet.
+Install the packages and the Chromium browser. Both download from the internet:
 
 ```
 .venv\Scripts\python.exe -m pip install -r requirements.txt
-```
-
-**Step 3. Download the Chromium browser.** The Playwright package in step 2 does not
-include the browser. The live scanner needs it. This downloads from the internet.
-
-```
 .venv\Scripts\python.exe -m playwright install chromium
 ```
 
-**Step 4. Run the tests.**
+Run the tests:
 
 ```
 .venv\Scripts\python.exe -m pytest
@@ -125,58 +157,15 @@ include the browser. The live scanner needs it. This downloads from the internet
 A test marked "skipped" did not run. Some scanner tests are skipped if Playwright or
 openssl is missing.
 
-## Run the offline demo
+### Offline demo
 
-1. Create a made-up observation file for a fictional shop.
+Create a made-up observation file, turn it into a report, then open
+`audit-results\demo\report.html` in your browser:
 
 ```
 .venv\Scripts\python.exe -m audit_studio.demo
-```
-
-2. Turn it into a report.
-
-```
 .venv\Scripts\python.exe -m audit_studio analyze audit-results\demo-input\shop-observation.json --run-name demo
 ```
-
-3. Open `audit-results\demo\report.html` in your browser.
-
-Run these from the project folder. Results are written under `audit-results\`.
-
-## Live scanner demo (external scanning disabled)
-
-`live_scanner` opens a built-in fictional shop in a hidden Chromium browser, blocks
-tracking requests, and makes a report. It can only scan that fictional shop, served from
-this computer. There is no way to give it a web address. Scanning real websites is
-disabled. Turning it on needs full network security approval and a separate decision
-from the Founder.
-
-```
-.venv\Scripts\python.exe -m live_scanner demo
-```
-
-Optional: add `--run-name mydemo` to choose the result folder name. Without it, the
-folder name starts with `live-demo-` and includes the date and time. The result is
-synthetic and appears under `audit-results\`.
-
-Limits:
-
-- The vendor libraries are empty stand-ins that do nothing.
-- A request made while a page closes is listed only by host name, not as a tracking attempt.
-- The list of allowed hosts and paths is not approved.
-- DNS lookups, preconnect and most of QUIC are untested. The Founder accepted this for
-  development use only.
-
-Before any external scan, these must be done (from the security review):
-
-- Label proxy-only requests.
-- Mark a scan Partial when records are dropped.
-- Add size caps to the report step. The 20 MB cap is not applied there yet.
-- Control inherited environment variables.
-- Add DNS time limits.
-- Check whether the temporary browser profile keeps page data after a killed run.
-
-## Delete old results
 
 Results older than 30 days are deleted each time you run `analyze`. To do it on demand:
 
@@ -184,29 +173,57 @@ Results older than 30 days are deleted each time you run `analyze`. To do it on 
 .venv\Scripts\python.exe -m audit_studio delete-expired
 ```
 
-Only files the tool wrote are deleted. The demo input file and your own files stay.
+Only files the tool wrote are deleted.
 
-## Exit codes
-
-The number the command hands back when it finishes:
+The number the command hands back when it finishes (the exit code) means:
 0 complete, 2 refused (bad input or command), 3 partial scan, 4 failed scan.
 
-## Preview the demo website
-
-The demo website is in `web\`. See `web\README.md` for the build, the preview and the
-Cloudflare steps. To preview it on your computer:
+### Website on your computer
 
 ```
 .venv\Scripts\python.exe web\build.py
 .venv\Scripts\python.exe -m http.server 8000 --bind 127.0.0.1 --directory web\dist
 ```
 
-Open http://127.0.0.1:8000 in your browser. Press Ctrl+C in PowerShell to stop the
-preview. Opening `index.html` directly from the folder will not work.
+Open http://127.0.0.1:8000. Press Ctrl+C to stop. More in [web/README.md](web/README.md).
 
-## Troubleshooting
+### Live scanner demo
+
+It opens a built-in fictional shop in a hidden Chromium browser, blocks tracking
+requests and makes a report. There is no way to give it a web address.
+
+```
+.venv\Scripts\python.exe -m live_scanner demo
+```
+
+Add `--run-name mydemo` to choose the result folder name.
+
+Its limits: the vendor libraries are empty stand-ins; a request made while a page
+closes is listed only by host name; the list of allowed hosts and paths is not
+approved; DNS lookups, preconnect and most of QUIC are untested, which I accepted
+for development use only.
+
+Before it can scan real websites, it needs a full network security approval and a
+separate decision from me. From the security review, it still has to:
+
+- label requests seen only by the proxy
+- mark a scan Partial when records are dropped
+- add size caps to the report step (the 20 MB cap is not applied there yet)
+- control inherited environment variables
+- add DNS time limits
+- check whether the temporary browser profile keeps page data after a killed run
+
+### If something goes wrong
 
 - **"python is not recognized":** reinstall Python and tick the PATH box.
-- **The live scanner says openssl was not found:** install Git for Windows (setup step 2).
-- **The live scanner says "Playwright is not installed":** run setup step 2.
+- **The scanner says openssl was not found:** install Git for Windows.
+- **The scanner says "Playwright is not installed":** install the packages again.
 - **A command cannot find a file:** check that you are in the project folder.
+
+## Credits and license
+
+Sixteen agent definitions are adapted from a public collection. See
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). No open-source license is granted
+for the rest of this repository.
+
+Designed by Zara Palevani. Built with Zara's Dev Crew.

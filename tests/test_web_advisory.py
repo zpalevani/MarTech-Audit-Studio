@@ -111,8 +111,6 @@ def test_partial_scan_asks_to_complete_the_checks(site):
 
 
 def test_headline_and_replay_wording(site):
-    headline = "MarTech Audit Studio — From Marketing Technology Signals to Actionable Business Intelligence."
-    assert headline in page_text(site, "index.html")
     index = page_text(site, "index.html")
     assert "Run Demo Audit" in index and "Nothing is scanned" in index
     assert "not confirmed needs" in index
@@ -125,8 +123,8 @@ def test_behind_the_build_shows_names_and_tiers_only(site):
     definitions = list((WEB.parent / ".claude" / "agents").glob("*.md"))
     assert len(definitions) == 21
     assert page.count('<th scope="row">') == 21
-    assert page.count("Has done work") == 5 and page.count("Available, not used") == 16
-    for name in ["martech-domain-expert", "product-architect", "security-reviewer", "qa-reviewer", "cli-developer"]:
+    assert page.count("Has done work") == 6 and page.count("Available, not used") == 15
+    for name in ["martech-domain-expert", "product-architect", "security-reviewer", "qa-reviewer", "cli-developer", "documentation-engineer"]:
         assert f'<tr class="used"><th scope="row">{name}</th>' in page
     text = page_text(site, "behind.html")
     for fact in [

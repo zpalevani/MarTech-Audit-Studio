@@ -10,14 +10,22 @@ TEMPLATE = """<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MarTech audit report (synthetic data)</title>
 <style>
-  body { font-family: Segoe UI, Arial, sans-serif; margin: 2rem auto; max-width: 60rem; padding: 0 1rem; }
+  /* The website adds #theme-light or #theme-dark to the link; no script is needed here. */
+  :root { color-scheme: light dark; }
+  :root:has(#theme-light:target) { color-scheme: light; }
+  :root:has(#theme-dark:target) { color-scheme: dark; }
+  body { font-family: Segoe UI, Arial, sans-serif; line-height: 1.45; margin: 1rem auto; width: 95%;
+    background: light-dark(#ffffff, #101113); color: light-dark(#17181a, #e8e9ec); }
+  h1 { font-size: 1.5rem; margin: 0.5rem 0; }
+  h2 { font-size: 1.2rem; margin: 1.2rem 0 0.4rem; }
+  h3 { font-size: 1rem; }
   table { border-collapse: collapse; width: 100%; }
-  th, td { border: 1px solid #bbb; padding: 0.3rem 0.5rem; text-align: left; vertical-align: top; overflow-wrap: break-word; }
+  th, td { border: 1px solid light-dark(#bbbbbb, #34363d); padding: 0.25rem 0.5rem; text-align: left; vertical-align: top; overflow-wrap: break-word; }
   /* A wide table scrolls on a phone instead of splitting words letter by letter. */
-  @media screen and (max-width: 40rem) { table { display: block; overflow-x: auto; } }
-  @media print { body { font-size: 10pt; max-width: none; margin: 0; padding: 0; } }
-  .notice { background: #fff3cd; border: 2px solid #b38600; padding: 0.8rem; font-weight: bold; }
-  article { border: 1px solid #bbb; margin: 1rem 0; padding: 0 1rem 0.8rem; }
+  @media screen and (max-width: 64rem) { table { display: block; overflow-x: auto; } }
+  @media print { :root:root { color-scheme: light; } body { font-size: 10pt; width: auto; margin: 0; } }
+  .notice { background: light-dark(#fff3cd, #33290e); border: 2px solid #b38600; padding: 0.5rem 0.8rem; font-weight: bold; }
+  article { border: 1px solid light-dark(#bbbbbb, #34363d); margin: 0.6rem 0; padding: 0 1rem 0.8rem; }
   dt { font-weight: bold; margin-top: 0.5rem; }
   summary { cursor: pointer; margin: 0.5rem 0; }
   @media print { details::details-content { content-visibility: visible; display: block; } }
@@ -26,6 +34,7 @@ TEMPLATE = """<!doctype html>
 </style>
 </head>
 <body>
+<span id="theme-light"></span><span id="theme-dark"></span>
 <h1>MarTech audit report</h1>
 <p class="notice">{{ report.data_notice }}</p>
 

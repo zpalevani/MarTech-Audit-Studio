@@ -4,102 +4,91 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Marketing technology advisory product demonstration, using synthetic data only.">
-  <title>MarTech Audit Studio: from marketing technology signals to business intelligence</title>
+  <title>MarTech Audit Studio</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css">
+  <script src="js/theme.js"></script>
+  <script src="js/shell.js"></script>
   <script type="module" src="js/app.js"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
-  <header class="site-header">
-    <span class="brand">MarTech Audit Studio <span class="tag">Synthetic data demo</span></span>
-    <nav aria-label="Main">
-      <a href="index.html" aria-current="page">Audit demo</a>
-      <a href="method.html">Method and limitations</a>
-      <a href="behind.html">Behind the Build</a>
-    </nav>
+  <header class="topbar">
+    <button type="button" id="sidebar-toggle" class="icon-button no-print" aria-controls="sidebar" aria-expanded="true" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+    </button>
+    <span class="brand">MarTech Audit Studio</span>
+    <span class="tag">Synthetic data demo</span>
+    <button type="button" id="theme-toggle" class="icon-button theme-toggle no-print" hidden>
+      <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+    </button>
   </header>
-
-  <main id="main">
-    <section class="hero" aria-labelledby="hero-title">
-      <p class="eyebrow">Enterprise marketing technology advisory</p>
-      <h1 id="hero-title"><span class="hero-name">MarTech Audit Studio — </span>From Marketing Technology Signals to Actionable Business Intelligence.</h1>
-      <p class="lead">A structured review of the marketing tags on a page: what was seen, what to
-        verify first, why it may matter to measurement and media spend, and the evidence behind
-        each point. Built for marketing operations, analytics and consulting teams.</p>
-      <p><a class="button" href="#audit">Start the demo audit</a></p>
-      <p class="hint">Demonstration with synthetic data. Live website scanning is disabled.</p>
-      <ul class="pillars">
-        <li><strong>Evidence-linked</strong><span>Every action traces to a finding and its evidence.</span></li>
-        <li><strong>Prioritized</strong><span>Potential issues are ordered for verification first.</span></li>
-        <li><strong>Candid</strong><span>Unknowns and assumptions are stated, not scored away.</span></li>
+  <div class="shell">
+    <nav id="sidebar" class="sidebar no-print" aria-label="Main">
+      <ul>
+        <li><a href="#overview" aria-current="page">Overview</a></li>
+        <li><a href="#technology">Technology Inventory</a></li>
+        <li><a href="#quality">Measurement Quality</a></li>
+        <li><a href="#consent-signals">Consent Signals</a></li>
+        <li><a href="#plan">Action Plan</a></li>
+        <li><a href="#reports">Reports</a></li>
+        <li class="group-start"><a href="method.html">Methodology</a></li>
+        <li><a href="behind.html">Zara's Dev Crew</a></li>
       </ul>
-    </section>
+    </nav>
+    <div class="workspace">
+  <main id="main">
+    <h1>Tag audit</h1>
 
-    <section id="audit" class="section" aria-labelledby="audit-title">
-      <h2 id="audit-title">Run a demo audit</h2>
-      <p class="hint">Each result was computed in advance by the audit engine from invented data.
-        The button replays it. Nothing is scanned.</p>
+    <!-- In version 2 a URL field and Run Audit belong in this bar. Until then it picks a demo. -->
+    <section id="audit" class="toolbar" aria-labelledby="audit-title">
+      <h2 id="audit-title" class="visually-hidden">Run a demo audit</h2>
+      <fieldset class="scenarios">
+        <legend>Demo site</legend>
+        <div id="scenario-picker" class="scenario-grid"></div>
+      </fieldset>
+      <button type="button" id="run" class="button" disabled>Run Demo Audit</button>
+      <p class="hint">Results were computed in advance from invented data. Nothing is scanned:
+        live website scanning is disabled.</p>
       <noscript>
-        <p class="panel">The demo needs JavaScript. The full reports work without it:
+        <p>The demo needs JavaScript. The full reports work without it:
           <a href="reports/online-shop.html">online shop</a>,
           <a href="reports/tidy-site.html">tidy site</a>,
           <a href="reports/consent-banner.html">consent banner</a>,
           <a href="reports/partial-scan.html">partial scan</a>.</p>
       </noscript>
-
-      <fieldset class="scenarios">
-        <legend>Choose a fictional site</legend>
-        <div id="scenario-picker" class="scenario-grid"></div>
-      </fieldset>
-      <p><button type="button" id="run" class="button" disabled>Run Demo Audit</button></p>
       <p id="status" role="status" class="hint"></p>
       <ol id="replay" class="replay" hidden></ol>
     </section>
 
     <div id="report" hidden>
-      <section class="section" aria-labelledby="summary-title">
-        <p id="data-notice" class="notice"></p>
-        <h2 id="summary-title" tabindex="-1">Executive summary</h2>
-        <p id="scenario-description"></p>
-        <p id="scan-status"></p>
-        <p id="headline" class="headline"></p>
+      <p id="data-notice" class="notice"></p>
+
+      <section id="overview" class="section" aria-labelledby="summary-title">
+        <h2 id="summary-title" tabindex="-1">Overview</h2>
+        <p><span id="scenario-description"></span> <span id="scan-status"></span></p>
         <ul id="metrics" class="metrics"></ul>
+        <p id="headline" class="headline"></p>
+        <ul id="priority" class="rows"></ul>
         <ul id="key-limitations" class="compact hint"></ul>
-        <div class="actions no-print">
-          <button type="button" id="print" class="button">Print or save as PDF</button>
-          <a id="open-report" class="button secondary">Open full report</a>
-          <a id="download-report" class="button secondary" download>Download HTML</a>
-          <a id="download-json" class="button secondary" download>Download JSON</a>
+      </section>
+
+      <section id="technology" class="section" aria-labelledby="inventory-title">
+        <h2 id="inventory-title">Technology inventory</h2>
+        <div class="table-scroll" tabindex="0" role="region" aria-labelledby="inventory-title">
+          <table>
+            <thead>
+              <tr><th scope="col">Platform</th><th scope="col">State</th><th scope="col">Public ID</th>
+                <th scope="col">Events</th><th scope="col">Evidence</th></tr>
+            </thead>
+            <tbody id="inventory"></tbody>
+          </table>
         </div>
       </section>
 
-      <section class="section" aria-labelledby="actions-title">
-        <h2 id="actions-title">Prioritized action plan</h2>
-        <p id="action-statement" class="panel" hidden></p>
-        <ol id="action-plan" class="action-plan"></ol>
-      </section>
-
-      <section class="section" aria-labelledby="impact-title">
-        <h2 id="impact-title">Business impact</h2>
-        <p class="hint">What could be affected. No amounts are estimated, and nothing here is a proven defect.</p>
-        <p id="impact-statement" class="panel" hidden></p>
-        <ul id="impacts" class="grid"></ul>
-      </section>
-
-      <section class="section" aria-labelledby="advisory-title">
-        <h2 id="advisory-title">Advisory opportunities</h2>
-        <p class="hint"><strong>Optional topics to discuss, not confirmed needs.</strong> Each is suggested by findings in this report.</p>
-        <ul id="opportunities" class="grid"></ul>
-      </section>
-
-      <section class="section" aria-labelledby="inventory-title">
-        <h2 id="inventory-title">Tag inventory</h2>
-        <ul id="inventory" class="grid"></ul>
-      </section>
-
-      <section class="section" aria-labelledby="findings-title">
-        <h2 id="findings-title">Findings</h2>
+      <section id="quality" class="section" aria-labelledby="findings-title">
+        <h2 id="findings-title">Measurement quality</h2>
         <p class="hint">A potential issue is a lead to check, not a proven defect. Severity is how much
           it could matter. Confidence is how directly the tool saw it, not the chance something is wrong.</p>
         <div class="filters no-print">
@@ -111,17 +100,38 @@
           </label>
         </div>
         <p id="finding-count" role="status" class="hint no-print"></p>
-        <div id="findings"></div>
+        <div id="findings" class="rows"></div>
       </section>
 
-      <section class="section" aria-labelledby="consent-title">
+      <section id="consent-signals" class="section" aria-labelledby="consent-title">
         <h2 id="consent-title">Consent signals</h2>
         <p class="hint">A record of what was seen. It says nothing about legal compliance.</p>
-        <ul id="consent" class="panel compact"></ul>
+        <ul id="consent" class="rows"></ul>
       </section>
 
-      <section class="section" aria-labelledby="evidence-title">
-        <h2 id="evidence-title">Technical evidence and methodology</h2>
+      <section id="plan" class="section" aria-labelledby="actions-title">
+        <h2 id="actions-title">Action plan</h2>
+        <p id="action-statement" class="statement" hidden></p>
+        <ol id="action-plan" class="rows"></ol>
+
+        <h2>Business impact</h2>
+        <p class="hint">What could be affected. No amounts are estimated, and nothing here is a proven defect.</p>
+        <p id="impact-statement" class="statement" hidden></p>
+        <ul id="impacts" class="rows"></ul>
+
+        <h2>Topics to discuss</h2>
+        <p class="hint">Optional topics, not confirmed needs. Each is suggested by findings in this report.</p>
+        <ul id="opportunities" class="rows"></ul>
+      </section>
+
+      <section id="reports" class="section" aria-labelledby="reports-title">
+        <h2 id="reports-title">Reports</h2>
+        <div class="actions no-print">
+          <button type="button" id="print" class="button">Print or save as PDF</button>
+          <a id="open-report" class="button secondary">Open full report</a>
+          <a id="download-report" class="button secondary" download>Download HTML</a>
+          <a id="download-json" class="button secondary" download>Download JSON</a>
+        </div>
         <details class="panel">
           <summary>Blocked requests</summary>
           <div id="blocked"></div>
@@ -137,16 +147,17 @@
             <li>The engine ran its personal-data cleaning step before saving.</li>
             <li>Request addresses were matched against a table of vendor patterns.</li>
             <li>Fixed rules produced the inventory and findings. No AI model produces a report.</li>
-            <li>The action plan, impacts and opportunities were derived from those findings.</li>
+            <li>The action plan, impacts and discussion topics were derived from those findings.</li>
           </ol>
           <p id="run-details" class="hint"></p>
         </details>
       </section>
     </div>
   </main>
-
-  <footer class="site-footer">
-    <p>A portfolio project by Zara Palevani &middot; Zara's Dev Crew</p>
-  </footer>
+      <footer class="site-footer">
+        <p>Designed by Zara Palevani | Built with Zara's Dev Crew</p>
+      </footer>
+    </div>
+  </div>
 </body>
 </html>

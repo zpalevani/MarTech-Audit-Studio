@@ -1,19 +1,28 @@
-Date: 2026-12-12T20:16:21
-Commit: 7055d35 (same code; the history was rewritten after this run)
+Date: 2026-12-12T20:54:49
+Commit: 37d212f74809c5bbd73f92e083977329b92d47a1
 Uncommitted changes:
  M README.md
  M audit_studio/report_html.py
- M docs/architecture-decision.md
- M docs/product-requirements-v2.md
- M docs/quality-gate-status.md
+D  docs/screenshots/executive-summary.png
+D  docs/screenshots/landing.png
+D  docs/screenshots/report-inventory.png
+D  docs/screenshots/report-phone.png
+ M tests/test_web_advisory.py
+ M tests/test_web_browser.py
+ M tests/test_web_build.py
+ M tools/screenshots.py
  M web/README.md
  M web/src/behind.html
  M web/src/index.html
+ M web/src/js/advisory.js
+ M web/src/js/app.js
+ M web/src/js/overview.js
  M web/src/method.html
  M web/src/styles.css
-?? tests/test_web_browser.py
-?? tools/
-?? web/src/favicon.svg
+ M web/team.py
+?? docs/screenshots/
+?? web/src/js/shell.js
+?? web/src/js/theme.js
 
 Source: https://api.osv.dev (PyPI advisories)
 Covers the Python packages only, not the Chromium browser or openssl.

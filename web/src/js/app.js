@@ -42,6 +42,21 @@ async function replaySteps() {
   }
 }
 
+async function showResult(scenario, replay) {
+  const [report, advisory] = await Promise.all([loadJson(scenario.json), loadJson(scenario.advisory), replay]);
+  renderOverview(report, scenario, advisory);
+  renderAdvisory(advisory, report);
+  renderInventory(report);
+  renderFindings(report);
+  renderConsent(report);
+  renderEvidence(report);
+  document.getElementById("open-report").href = scenario.html;
+  document.getElementById("download-report").href = scenario.html;
+  document.getElementById("download-json").href = scenario.json;
+  document.getElementById("report").hidden = false;
+  setText("status", `Showing the precomputed result for: ${scenario.name}.`);
+}
+
 async function runDemo() {
   const scenario = selected;
   const button = document.getElementById("run");
@@ -52,22 +67,7 @@ async function runDemo() {
   document.getElementById("report").hidden = true;
   setText("status", "Replaying the precomputed result.");
   try {
-    const [report, advisory] = await Promise.all([
-      loadJson(scenario.json),
-      loadJson(scenario.advisory),
-      replaySteps(),
-    ]);
-    renderOverview(report, scenario, advisory);
-    renderAdvisory(advisory, report);
-    renderInventory(report);
-    renderFindings(report);
-    renderConsent(report);
-    renderEvidence(report);
-    document.getElementById("open-report").href = scenario.html;
-    document.getElementById("download-report").href = scenario.html;
-    document.getElementById("download-json").href = scenario.json;
-    document.getElementById("report").hidden = false;
-    setText("status", `Showing the precomputed result for: ${scenario.name}.`);
+    await showResult(scenario, replaySteps());
     document.getElementById("summary-title").focus();
   } catch {
     setText("status", "The sample report could not be loaded. Please reload the page.");
@@ -105,7 +105,12 @@ async function start() {
     selected = scenarios[0];
     const button = document.getElementById("run");
     button.addEventListener("click", runDemo);
+    await showResult(selected);
     button.disabled = false;
+    // A link to a section can only be followed once the section exists.
+    if (location.hash) {
+      document.getElementById(location.hash.slice(1))?.scrollIntoView();
+    }
   } catch {
     setText("status", "The demo could not be loaded. Please reload the page.");
   }

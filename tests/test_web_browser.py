@@ -168,8 +168,8 @@ def test_run_demo_shows_the_scenario_data(open_page, site, scenario_id):
         else:
             expect(page.locator(selector)).to_be_hidden()
 
-    assert texts(page, "#inventory h3") == [row["platform"] for row in report["inventory"]]
-    for item, row in zip(texts(page, "#inventory li"), report["inventory"]):
+    assert texts(page, "#inventory th") == [row["platform"] for row in report["inventory"]]
+    for item, row in zip(texts(page, "#inventory tr"), report["inventory"]):
         assert row["state"] in item and (row["public_id"] or "not visible") in item
 
     assert visible_finding_ids(page) == [f["identifier"] for f in report["findings"]]
@@ -261,14 +261,44 @@ def test_evidence_expands_and_collapses(open_page, site):
 
 def test_navigation_between_the_three_pages(open_page, base):
     page = open_page()
-    labels = {"index.html": "Audit demo", "method.html": "Method and limitations", "behind.html": "Behind the Build"}
+    targets = {
+        "Overview": "index.html#overview",
+        "Methodology": "method.html",
+        "Zara's Dev Crew": "behind.html",
+    }
     for start in PAGES:
-        for target in PAGES:
+        for label, address in targets.items():
             page.goto(base + start)
-            page.get_by_role("navigation").get_by_role("link", name=labels[target]).click()
-            expect(page).to_have_url(base + target)
-            expect(page.locator("nav a[aria-current=page]")).to_have_text(labels[target])
+            page.get_by_role("navigation").get_by_role("link", name=label).click()
+            expect(page).to_have_url(base + address)
+            expect(page.locator("nav a[aria-current=page]")).to_have_text(label)
             expect(page.locator("h1")).to_be_visible()
+
+
+@pytest.mark.parametrize("label,section", [
+    ("Technology Inventory", "technology"), ("Measurement Quality", "quality"),
+    ("Consent Signals", "consent-signals"), ("Action Plan", "plan"), ("Reports", "reports"),
+])
+def test_sidebar_goes_to_each_section(open_page, base, label, section):
+    for start in ["index.html", "method.html"]:
+        page = open_page(start)
+        page.get_by_role("navigation").get_by_role("link", name=label).click()
+        expect(page.locator(f"#{section}")).to_be_in_viewport()
+
+
+def test_sidebar_collapses_on_desktop_and_opens_on_a_phone(open_page, base):
+    page = open_page()
+    page.get_by_role("button", name="Menu").click()
+    expect(page.locator("#sidebar")).to_be_hidden()
+    assert page.locator("main").evaluate("m => m.clientWidth") >= 1280 * 0.93
+    page.goto(base + "method.html")
+    expect(page.locator("#sidebar")).to_be_hidden()
+
+    phone = open_page(width=390)
+    expect(phone.locator("#sidebar")).to_be_hidden()
+    phone.get_by_role("button", name="Menu").click()
+    phone.get_by_role("link", name="Measurement Quality").click()
+    expect(phone.locator("#sidebar")).to_be_hidden()
 
 
 @pytest.mark.parametrize("name", PAGES)
@@ -310,8 +340,8 @@ def tab_to(page, selector, limit=120):
 def test_keyboard_operation_and_visible_focus(open_page, scheme):
     page = open_page(scheme=scheme)
     expect(page.locator("#run")).to_be_enabled()
-    for selector in [".skip-link", "nav a[href='index.html']", "nav a[href='method.html']",
-                     "nav a[href='behind.html']", "a[href='#audit']", "input[name=scenario]"]:
+    for selector in [".skip-link", "#sidebar-toggle", "#theme-toggle", "nav a[href='#overview']",
+                     "nav a[href='method.html']", "nav a[href='behind.html']", "input[name=scenario]"]:
         tab_to(page, selector)
     page.keyboard.press("ArrowRight")
     expect(page.get_by_role("radio", name=NAMES["tidy-site"])).to_be_checked()
@@ -322,8 +352,7 @@ def test_keyboard_operation_and_visible_focus(open_page, scheme):
     expect(page.locator("#summary-title")).to_be_focused()
     assert_focus_visible(page)
 
-    for selector in ["#print", "#open-report", "#download-report", "#download-json",
-                     "#action-plan a", "#opportunities summary", "#severity-filter"]:
+    for selector in ["#priority a", "#severity-filter"]:
         tab_to(page, selector)
     page.keyboard.press("ArrowDown")
     expect(page.locator("#finding-count")).not_to_have_text(re.compile(r"Showing (\d+) of \1 findings"))
@@ -332,14 +361,16 @@ def test_keyboard_operation_and_visible_focus(open_page, scheme):
     was_open = page.evaluate("document.activeElement.parentElement.open")
     page.keyboard.press("Enter")
     assert page.evaluate("document.activeElement.parentElement.open") is not was_open
-    tab_to(page, "details.panel summary")
+    for selector in ["#action-plan a", "#opportunities summary", "#print", "#open-report",
+                     "#download-report", "#download-json", "details.panel summary"]:
+        tab_to(page, selector)
 
 
 @pytest.mark.parametrize("name", ["method.html", "behind.html"])
 def test_keyboard_on_the_other_pages(open_page, base, name):
     page = open_page(name)
-    for selector in [".skip-link", "nav a[href='index.html']", "nav a[href='method.html']",
-                     "nav a[href='behind.html']"]:
+    for selector in [".skip-link", "#sidebar-toggle", "#theme-toggle", "nav a[href='index.html#overview']",
+                     "nav a[href='method.html']", "nav a[href='behind.html']"]:
         tab_to(page, selector)
     if name == "behind.html":
         tab_to(page, ".table-scroll")
@@ -527,3 +558,41 @@ def test_standalone_report_prints_everything(open_page, site, artifacts, scenari
     margin = dict.fromkeys(["top", "bottom", "left", "right"], "10mm")
     page.pdf(path=path, format="A4", print_background=True, margin=margin)
     assert_complete_pdf(path, load(site, scenario_id))
+
+
+def theme_of(page):
+    return page.evaluate("document.documentElement.dataset.theme")
+
+
+def background(page):
+    return page.evaluate("getComputedStyle(document.body).backgroundColor")
+
+
+@pytest.mark.parametrize("scheme", ["light", "dark"])
+def test_theme_follows_the_system_then_remembers_the_choice(open_page, base, scheme):
+    other = "dark" if scheme == "light" else "light"
+    page = open_page(scheme=scheme)
+    assert theme_of(page) == scheme
+    before = background(page)
+
+    page.get_by_role("button", name=f"Switch to {other} mode").click()
+    assert theme_of(page) == other and background(page) != before
+    for name in PAGES:
+        page.goto(base + name)
+        assert theme_of(page) == other, name
+    expect(page.get_by_role("button", name=f"Switch to {scheme} mode")).to_be_visible()
+
+
+def test_full_report_opens_in_the_chosen_theme(open_page):
+    page = open_page(scheme="light")
+    page.get_by_role("button", name="Switch to dark mode").click()
+    run_demo(page, "online-shop")
+    page.click("#open-report")
+    expect(page.locator("h1")).to_have_text("MarTech audit report")
+    assert background(page) == "rgb(16, 17, 19)"
+
+
+@pytest.mark.parametrize("width", [1280, 1920])
+def test_findings_to_check_are_visible_without_scrolling(open_page, width):
+    page = open_page(width=width)
+    expect(page.locator("#priority a").first).to_be_in_viewport()

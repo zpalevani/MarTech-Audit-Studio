@@ -4,7 +4,7 @@ A portfolio demonstration with made-up data. It is a static site: plain files, n
 server code, and it does not scan any website. "Run Demo Audit" replays results
 that were computed when the site was built.
 
-**Status: published** at https://web-auditor.pages.dev. The review (WEB-QA) was a conditional pass; its six fixes
+**Status: published** at https://web-auditor.zarapalevani.com. The review (WEB-QA) was a conditional pass; its six fixes
 were applied and passed re-review. Browser tests are in `tests\test_web_browser.py`.
 
 ## Build

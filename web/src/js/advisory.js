@@ -48,6 +48,13 @@ function actionItem(action) {
   return item;
 }
 
+// The Overview's shortlist: what to check, linked straight to the finding.
+function priorityItem(action) {
+  const item = element("li");
+  item.append(element("span", action.priority, "priority"), findingLink(action.findings[0], action.title));
+  return item;
+}
+
 function impactItem(report, impact) {
   const item = element("li");
   const list = element("dl");
@@ -62,7 +69,6 @@ function impactItem(report, impact) {
 function opportunityItem(report, opportunity) {
   const item = element("li");
   item.append(
-    element("p", "Optional: to discuss", "eyebrow"),
     element("h3", opportunity.title),
     element("p", opportunity.text),
   );
@@ -75,6 +81,7 @@ function opportunityItem(report, opportunity) {
 export function renderAdvisory(advisory, report) {
   showStatement("action-statement", advisory.actions.statement);
   replaceContent("action-plan", ...advisory.actions.items.map(actionItem));
+  replaceContent("priority", ...advisory.actions.items.map(priorityItem));
   showStatement("impact-statement", advisory.impacts.statement);
   replaceContent("impacts", ...advisory.impacts.items.map((impact) => impactItem(report, impact)));
   replaceContent("opportunities", ...advisory.opportunities.map((item) => opportunityItem(report, item)));

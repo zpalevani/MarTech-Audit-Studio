@@ -28,27 +28,26 @@ def main():
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch()
 
-        def open_page(width, height, address):
-            page = browser.new_page(viewport={"width": width, "height": height})
+        def open_page(width, height, address, scheme="light"):
+            page = browser.new_page(viewport={"width": width, "height": height}, color_scheme=scheme,
+                                    reduced_motion="reduce")
             page.route("**/*", serve_from_disk)
             page.goto(FAKE_ORIGIN + address)
             return page
 
-        page = open_page(1280, 800, "index.html")
-        page.screenshot(path=TARGET / "landing.png")
-        page.get_by_role("button", name="Run Demo Audit").click()
-        heading = page.get_by_role("heading", name="Executive summary")
-        heading.wait_for(timeout=30000)
-        heading.evaluate("element => element.scrollIntoView()")
-        page.screenshot(path=TARGET / "executive-summary.png")
+        for scheme in ("light", "dark"):
+            page = open_page(1440, 900, "index.html", scheme)
+            page.locator("#priority li").first.wait_for(timeout=30000)
+            page.screenshot(path=TARGET / f"overview-{scheme}.png")
 
-        page = open_page(1280, 800, "reports/online-shop.html")
-        page.get_by_role("heading", name="Inventory").evaluate("element => element.scrollIntoView()")
-        page.screenshot(path=TARGET / "report-inventory.png")
+            page.get_by_role("navigation").get_by_role("link", name="Measurement Quality").click()
+            page.wait_for_timeout(700)
+            page.screenshot(path=TARGET / f"measurement-quality-{scheme}.png")
 
-        page = open_page(390, 844, "reports/online-shop.html")
-        page.get_by_role("heading", name="Inventory").evaluate("element => element.scrollIntoView()")
-        page.screenshot(path=TARGET / "report-phone.png")
+        page = open_page(390, 844, "index.html")
+        page.locator("#priority li").first.wait_for(timeout=30000)
+        page.screenshot(path=TARGET / "phone-overview.png")
+
         browser.close()
     print("Saved screenshots to docs/screenshots")
 

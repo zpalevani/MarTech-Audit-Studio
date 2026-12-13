@@ -26,23 +26,24 @@ export function renderOverview(report, scenario, advisory) {
   replaceContent("metrics", ...advisory.metrics.map(metric));
 }
 
+function inventoryRow(report, row) {
+  const platform = element("th", row.platform);
+  platform.scope = "row";
+  const state = element("td", row.state);
+  state.append(element("span", row.coverage, "meta detail"));
+  const line = element("tr");
+  line.append(
+    platform,
+    state,
+    element("td", row.public_id ?? "not visible"),
+    element("td", row.events.join(", ") || "none seen"),
+    element("td", row.evidence.length ? evidenceText(report, row.evidence) : "none", "meta"),
+  );
+  return line;
+}
+
 export function renderInventory(report) {
-  const items = report.inventory.map((row) => {
-    const item = element("li");
-    item.append(
-      element("h3", row.platform),
-      element("p", `${row.state}. ${row.coverage}`),
-      element("p", `Public ID: ${row.public_id ?? "not visible"}`, "meta"),
-    );
-    if (row.events.length) {
-      item.append(element("p", `Events: ${row.events.join(", ")}`, "meta"));
-    }
-    if (row.evidence.length) {
-      item.append(element("p", `Evidence: ${evidenceText(report, row.evidence)}`, "meta"));
-    }
-    return item;
-  });
-  replaceContent("inventory", ...items);
+  replaceContent("inventory", ...report.inventory.map((row) => inventoryRow(report, row)));
 }
 
 function consentCode(consent, name) {

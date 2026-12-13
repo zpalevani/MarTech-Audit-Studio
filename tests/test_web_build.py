@@ -79,7 +79,7 @@ def test_pages_load_only_their_own_files(site):
         for link in links:
             assert not re.match(r"(?i)[a-z]+:|//", link), f"{page.name}: {link}"
             if not link.startswith("#"):
-                assert (page.parent / link).is_file(), f"{page.name}: missing {link}"
+                assert (page.parent / link.split("#")[0]).is_file(), f"{page.name}: missing {link}"
     assert not re.search(r"url\(|@import", read(site / "styles.css"))
     for script in (site / "js").glob("*.js"):
         assert not re.search(r"https?:|['\"`]//", read(script)), script.name
@@ -106,7 +106,7 @@ def test_pages_say_synthetic_and_carry_the_footer(site):
     for name in ["index.html", "method.html", "behind.html"]:
         page = read(site / name)
         assert "synthetic" in page.lower()
-        assert "A portfolio project by Zara Palevani" in page
+        assert "Designed by Zara Palevani | Built with Zara's Dev Crew" in page
     method = read(site / "method.html")
     assert "TikTok send path" in method and "<!-- assumed-patterns -->" not in method
 
@@ -124,8 +124,9 @@ def contrast(first, second):
 
 @pytest.mark.parametrize("theme", [0, 1], ids=["light", "dark"])
 def test_text_colours_have_readable_contrast(theme):
-    blocks = re.findall(r":root \{(.*?)\}", read(SOURCE / "styles.css"), flags=re.DOTALL)
-    colours = dict(re.findall(r"--([a-z-]+): (#[0-9a-f]{6});", blocks[theme]))
+    pattern = r"--([a-z-]+): light-dark\((#[0-9a-f]{6}), (#[0-9a-f]{6})\);"
+    found = re.findall(pattern, read(SOURCE / "styles.css"))
+    colours = {name: values[theme] for name, *values in found}
     pairs = [(text, back) for text in ["text", "muted", "accent"] for back in ["page", "surface"]]
     pairs += [("on-accent", "accent"), ("text", "notice")]
     for text, back in pairs:
