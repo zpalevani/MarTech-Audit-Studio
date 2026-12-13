@@ -66,6 +66,22 @@ The second command downloads packages from the internet.
 
 3. Open `audit-results\demo\report.html`.
 
+## Live scanner demo (external scanning disabled)
+
+`live_scanner` opens a page in a hidden browser, blocks tracking, and makes the report.
+It can only scan a fictional shop built into it. There is no way to give it an address.
+
+```
+.venv\Scripts\python.exe -m live_scanner demo
+```
+
+It needs Playwright 1.66.0 with Chromium (installed separately, not in `requirements.txt`)
+and Git for Windows. The result is synthetic and appears under `audit-results\`.
+
+Limits: the vendor libraries are empty stand-ins. A request made while a page closes is
+listed only by host name, not as a tracking attempt. The host-and-path list is not approved.
+DNS lookups, preconnect and most of QUIC are untested. It is not safe to use on real sites.
+
 ## Delete old results
 
 Results older than 30 days are deleted each time you run `analyze`. To do it on demand:

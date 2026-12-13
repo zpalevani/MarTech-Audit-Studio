@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Behind the Build: MarTech Audit Studio</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <span class="brand">MarTech Audit Studio <span class="tag">Synthetic data demo</span></span>
+    <nav aria-label="Main">
+      <a href="index.html">Audit demo</a>
+      <a href="method.html">Method and limitations</a>
+      <a href="behind.html" aria-current="page">Behind the Build</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="hero">
+      <h1>Behind the Build</h1>
+      <p class="lead">How this product was built with AI agents under human approval, what independent
+        review changed, and what is not done yet.</p>
+    </section>
+
+    <section class="section" aria-labelledby="flow-title">
+      <h2 id="flow-title">How the work is run</h2>
+      <ol class="flow">
+        <li><strong>Founder</strong><span>Approves scope and release.</span></li>
+        <li><strong>Program Director</strong><span>An AI assistant coordinates the specialists.</span></li>
+        <li><strong>Specialists</strong><span>Build.</span></li>
+        <li><strong>Independent reviewers</strong><span>Check.</span></li>
+      </ol>
+    </section>
+
+    <section class="section" aria-labelledby="achievements-title">
+      <h2 id="achievements-title">What review and testing changed</h2>
+      <ul class="grid">
+        <li class="card">Independent review caught a privacy leak and a false high-severity duplicate. Both were fixed.</li>
+        <li class="card">A network safety test showed that browser request blocking alone was insufficient, so the design now requires a second deny-all layer, not yet approved for live use.</li>
+        <li class="card">Domain review replaced a test step that could have created a real order.</li>
+        <li class="card">Automated tests cover the offline engine. Independent reviewers checked the code by reading it.</li>
+      </ul>
+    </section>
+
+    <section class="section" aria-labelledby="open-title">
+      <h2 id="open-title">What is not done</h2>
+      <ul class="panel compact">
+        <li>Live website scanning is disabled.</li>
+        <li>Some network routes are untested.</li>
+        <li>Several detection patterns are assumed.</li>
+      </ul>
+    </section>
+
+    <section class="section" aria-labelledby="agents-title">
+      <h2 id="agents-title">The agent roster</h2>
+      <p>The project has <!-- agent-count --> agent definitions. Five have done work so far. The others
+        are available, not used.</p>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Agent roster">
+        <table>
+          <thead><tr><th scope="col">Agent</th><th scope="col">Model tier</th><th scope="col">Status</th></tr></thead>
+          <tbody>
+<!-- agent-rows -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>A portfolio project by Zara Palevani</p>
+  </footer>
+</body>
+</html>

@@ -18,6 +18,8 @@ TEMPLATE = """<!doctype html>
   dt { font-weight: bold; margin-top: 0.5rem; }
   summary { cursor: pointer; margin: 0.5rem 0; }
   @media print { details::details-content { content-visibility: visible; display: block; } }
+  /* Only synthetic input is accepted, and printed pages after the first need the label too. */
+  @page { @top-center { content: "SYNTHETIC DATA - not about any real website"; } }
 </style>
 </head>
 <body>

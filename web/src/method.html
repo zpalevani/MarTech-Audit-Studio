@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Method and limitations: MarTech Audit Studio</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <span class="brand">MarTech Audit Studio <span class="tag">Synthetic data demo</span></span>
+    <nav aria-label="Main">
+      <a href="index.html">Audit demo</a>
+      <a href="method.html" aria-current="page">Method and limitations</a>
+      <a href="behind.html">Behind the Build</a>
+    </nav>
+  </header>
+
+  <main id="main" class="prose">
+    <h1>Method and limitations</h1>
+    <p class="notice">All data on this site is synthetic. The sites, IDs and requests are invented,
+      and no real website was visited. Several detection patterns are assumptions.</p>
+
+    <h2>How a report is made</h2>
+    <ol>
+      <li>The engine reads a record of page requests, page code and consent signals.</li>
+      <li>It is designed to remove personal data before anything is saved, with known limits for
+        number-like IDs and host names. Custom event names and conversion labels become numbers.</li>
+      <li>It matches request addresses against a table of vendor patterns.</li>
+      <li>It applies fixed rules for inventory, repeated requests and consent signals.</li>
+      <li>It writes an HTML and a JSON report with the same findings.</li>
+    </ol>
+    <p>The same input gives the same findings. No AI model is used to produce a report.</p>
+
+    <h2>Ratings</h2>
+    <dl>
+      <dt>Severity</dt>
+      <dd>How much it could matter. High: a repeated conversion event. Medium: another repeated
+        event. Low: tidiness, such as a tag container loaded twice. Informational: for the record.</dd>
+      <dt>Confidence</dt>
+      <dd>How directly the tool saw it. High: a blocked tracking request. Medium: the library loaded
+        or the page reported it. Low: only mentioned in code. Unable to verify: not checked.</dd>
+    </dl>
+
+    <h2>What this does not do</h2>
+    <ul>
+      <li>It does not scan websites in this demonstration.</li>
+      <li>It does not show that any data was sent, received or accepted by a vendor.</li>
+      <li>It does not check vendor accounts or settings.</li>
+      <li>It is not a legal or compliance assessment.</li>
+      <li>It covers one page, with no clicks, form entry, login or consent choice.</li>
+      <li>"Not observed" never means "not installed".</li>
+      <li>"Potential issue" means something to check, not a proven defect.</li>
+    </ul>
+
+    <h2>Assumed patterns, not yet verified</h2>
+    <p>The demonstration data was written to match these patterns, so it cannot show that they match
+      real vendor traffic.</p>
+    <ul>
+<!-- assumed-patterns -->
+    </ul>
+  </main>
+
+  <footer class="site-footer">
+    <p>A portfolio project by Zara Palevani</p>
+  </footer>
+</body>
+</html>

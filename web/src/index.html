@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Marketing technology advisory product demonstration, using synthetic data only.">
+  <title>MarTech Audit Studio: from marketing technology signals to business intelligence</title>
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <span class="brand">MarTech Audit Studio <span class="tag">Synthetic data demo</span></span>
+    <nav aria-label="Main">
+      <a href="index.html" aria-current="page">Audit demo</a>
+      <a href="method.html">Method and limitations</a>
+      <a href="behind.html">Behind the Build</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="hero" aria-labelledby="hero-title">
+      <p class="eyebrow">Enterprise marketing technology advisory</p>
+      <h1 id="hero-title"><span class="hero-name">MarTech Audit Studio — </span>From Marketing Technology Signals to Actionable Business Intelligence.</h1>
+      <p class="lead">A structured review of the marketing tags on a page: what was seen, what to
+        verify first, why it may matter to measurement and media spend, and the evidence behind
+        each point. Built for marketing operations, analytics and consulting teams.</p>
+      <p><a class="button" href="#audit">Start the demo audit</a></p>
+      <p class="hint">Demonstration with synthetic data. Live website scanning is disabled.</p>
+      <ul class="pillars">
+        <li><strong>Evidence-linked</strong><span>Every action traces to a finding and its evidence.</span></li>
+        <li><strong>Prioritized</strong><span>Potential issues are ordered for verification first.</span></li>
+        <li><strong>Candid</strong><span>Unknowns and assumptions are stated, not scored away.</span></li>
+      </ul>
+    </section>
+
+    <section id="audit" class="section" aria-labelledby="audit-title">
+      <h2 id="audit-title">Run a demo audit</h2>
+      <p class="hint">Each result was computed in advance by the audit engine from invented data.
+        The button replays it. Nothing is scanned.</p>
+      <noscript>
+        <p class="panel">The demo needs JavaScript. The full reports work without it:
+          <a href="reports/online-shop.html">online shop</a>,
+          <a href="reports/tidy-site.html">tidy site</a>,
+          <a href="reports/consent-banner.html">consent banner</a>,
+          <a href="reports/partial-scan.html">partial scan</a>.</p>
+      </noscript>
+
+      <fieldset class="scenarios">
+        <legend>Choose a fictional site</legend>
+        <div id="scenario-picker" class="scenario-grid"></div>
+      </fieldset>
+      <p><button type="button" id="run" class="button" disabled>Run Demo Audit</button></p>
+      <p id="status" role="status" class="hint"></p>
+      <ol id="replay" class="replay" hidden></ol>
+    </section>
+
+    <div id="report" hidden>
+      <section class="section" aria-labelledby="summary-title">
+        <p id="data-notice" class="notice"></p>
+        <h2 id="summary-title" tabindex="-1">Executive summary</h2>
+        <p id="scenario-description"></p>
+        <p id="scan-status"></p>
+        <p id="headline" class="headline"></p>
+        <ul id="metrics" class="metrics"></ul>
+        <ul id="key-limitations" class="compact hint"></ul>
+        <div class="actions no-print">
+          <button type="button" id="print" class="button">Print or save as PDF</button>
+          <a id="open-report" class="button secondary">Open full report</a>
+          <a id="download-report" class="button secondary" download>Download HTML</a>
+          <a id="download-json" class="button secondary" download>Download JSON</a>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="actions-title">
+        <h2 id="actions-title">Prioritized action plan</h2>
+        <p id="action-statement" class="panel" hidden></p>
+        <ol id="action-plan" class="action-plan"></ol>
+      </section>
+
+      <section class="section" aria-labelledby="impact-title">
+        <h2 id="impact-title">Business impact</h2>
+        <p class="hint">What could be affected. No amounts are estimated, and nothing here is a proven defect.</p>
+        <p id="impact-statement" class="panel" hidden></p>
+        <ul id="impacts" class="grid"></ul>
+      </section>
+
+      <section class="section" aria-labelledby="advisory-title">
+        <h2 id="advisory-title">Advisory opportunities</h2>
+        <p class="hint"><strong>Optional topics to discuss, not confirmed needs.</strong> Each is suggested by findings in this report.</p>
+        <ul id="opportunities" class="grid"></ul>
+      </section>
+
+      <section class="section" aria-labelledby="inventory-title">
+        <h2 id="inventory-title">Tag inventory</h2>
+        <ul id="inventory" class="grid"></ul>
+      </section>
+
+      <section class="section" aria-labelledby="findings-title">
+        <h2 id="findings-title">Findings</h2>
+        <p class="hint">A potential issue is a lead to check, not a proven defect. Severity is how much
+          it could matter. Confidence is how directly the tool saw it, not the chance something is wrong.</p>
+        <div class="filters no-print">
+          <label for="severity-filter">Severity
+            <select id="severity-filter"></select>
+          </label>
+          <label for="platform-filter">Platform
+            <select id="platform-filter"></select>
+          </label>
+        </div>
+        <p id="finding-count" role="status" class="hint no-print"></p>
+        <div id="findings"></div>
+      </section>
+
+      <section class="section" aria-labelledby="consent-title">
+        <h2 id="consent-title">Consent signals</h2>
+        <p class="hint">A record of what was seen. It says nothing about legal compliance.</p>
+        <ul id="consent" class="panel compact"></ul>
+      </section>
+
+      <section class="section" aria-labelledby="evidence-title">
+        <h2 id="evidence-title">Technical evidence and methodology</h2>
+        <details class="panel">
+          <summary>Blocked requests</summary>
+          <div id="blocked"></div>
+        </details>
+        <details class="panel">
+          <summary>All limitations and assumed detection patterns</summary>
+          <ul id="limitations" class="compact"></ul>
+        </details>
+        <details class="panel">
+          <summary>How this result was produced</summary>
+          <ol class="compact">
+            <li>A synthetic record of page requests, page code and consent signals was written.</li>
+            <li>The engine ran its personal-data cleaning step before saving.</li>
+            <li>Request addresses were matched against a table of vendor patterns.</li>
+            <li>Fixed rules produced the inventory and findings. No AI model produces a report.</li>
+            <li>The action plan, impacts and opportunities were derived from those findings.</li>
+          </ol>
+          <p id="run-details" class="hint"></p>
+        </details>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <p>A portfolio project by Zara Palevani</p>
+  </footer>
+</body>
+</html>

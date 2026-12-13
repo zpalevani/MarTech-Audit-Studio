@@ -32,7 +32,9 @@ RULES = {
         "Shows which tracking tool is present on the page, for the tool inventory.",
         NO_FIX,
         "No check needed. To go further, compare with the list of tools the site owner expects.",
-        "One page, no clicks and no consent choice. Delivery and account setup are not checked.",
+        "One page, no clicks and no consent choice. Delivery and account setup are not checked. "
+        "A library address may carry no ID, so an ID found only in page code can be shown as "
+        "Loaded without proof that this ID was running.",
     ),
     "INV-002": rule(
         "Inventory", "{platform}: {mention} referenced in code; not seen running", "Observation",
@@ -47,26 +49,29 @@ RULES = {
         "Two or more blocked requests matched on ID, event and key parameters and came from "
         "different script calls.",
         "If the same action is counted more than once, reports and bidding may be overstated.",
-        "If the check shows one action is counted more than once, keep a single tag or trigger "
-        "for this event, or send a shared event or transaction ID.",
-        "Check first: in the vendor's test or debug view, perform the action once and count how "
-        "many events arrive. Also check for two tags or triggers firing this event.",
+        "If the check shows one action is counted more than once, remove or adjust the extra tag, "
+        "snippet or trigger so the event is sent once per action. Before relying on a transaction "
+        "or event ID to discard repeats, confirm in the vendor's documentation that it applies.",
+        "Check first: on a test site, or with a test transaction the site owner approves, perform "
+        "the action once and count the events in the vendor's test or debug tool. Test events may "
+        "still appear in live reports. Also check for two tags or triggers firing this event.",
         "Requests were blocked, so vendor-side deduplication is unknown. Blocking can trigger "
         "retries, and one action can intentionally be sent to several hosts.",
     ),
     "DUP-002": rule(
         "Data quality", "{platform}: repeated '{event}' requests that may be retries", "Observation",
         "Blocked requests matched, but came from one script call or had no call information.",
-        "No impact can be stated: a retry is normal behavior.",
+        "No impact can be stated: the tool cannot tell a retry from a real repeat.",
         NO_FIX,
         "Optional: watch this event in the vendor's test view if counts look high.",
         "A retry cannot be told apart from a real repeat without separate script calls.",
     ),
     "DUP-003": rule(
         "Data quality", "{platform}: '{event}' sent to more than one vendor address", "Observation",
-        "Matching blocked requests went to a Google Ads conversion address and its www.google.com "
-        "counterpart.",
-        "No impact can be stated: this pair of addresses is treated as one conversion sent twice by Google.",
+        "Matching blocked requests went to a Google Ads conversion or view-through address and to "
+        "www.google.com.",
+        "No impact can be stated: the tool assumes, without vendor confirmation, that these two "
+        "requests are one Google tag hit sent to two addresses.",
         NO_FIX,
         "Optional: watch this event in the vendor's test view if counts look high.",
         "Two tags sending the same action to different addresses would look the same.",
@@ -90,7 +95,7 @@ RULES = {
     "CON-001": rule(
         "Consent", "Google consent commands were recorded", "Observation",
         "Read gtag consent 'default' and 'update' commands.",
-        "Shows which consent states the page sets before any choice is made.",
+        "Shows the consent states the page set during this visit. The tool made no consent choice.",
         NO_FIX,
         "Compare the recorded values with the site's consent design.",
         "This is a record only. It does not show legal compliance. No consent choice was made.",
