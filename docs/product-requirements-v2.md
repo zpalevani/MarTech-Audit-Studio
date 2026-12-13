@@ -1,10 +1,10 @@
-# MarTech Audit Studio - MVP Requirements 2.2
+# MarTech Audit Studio - MVP Requirements 2.3
 
-**Version 2.2, DRAFT. Not approved. No implementation is authorized.** Version 1 (`product-requirements.md`) stays in force until the Founder approves this one. Owner: Program Director. G1 owner: martech-domain-expert.
+**Version 2.3.** Offline implementation is authorized once G1 and the offline part of G2 are approved (amended D7). External website scanning is not authorized. Owner: Program Director. G1 owner: martech-domain-expert.
 
-Detection sources: `docs/reviews/ORT002-R1-martech-domain-expert-report.md`. Revision 1 of 2 answers the G1, G2 and security reviews of 2.0.
+Detection sources: `docs/reviews/ORT002-R1-martech-domain-expert-report.md` and `ORT003-R2-martech-domain-expert-report.md`. Version 2.3 is the one extra revision the Founder authorized (F10).
 
-Items marked **(P)** are proposals the Founder has not yet confirmed.
+**Offline stage (build now):** synthetic, offline input only. The tool reads a raw observation file, sanitizes it, applies the rules and writes reports. In scope: FR-02 to FR-12, FR-13 as `analyze` and `delete-expired` commands, FR-14 statuses as recorded in the observation file, D-01 to D-04, R-01 to R-04. FR-01 and N-01 to N-06 (live scanning) wait for full G2 approval. Every report made from synthetic input says so.
 
 ## 1. Vision and customers
 
@@ -15,7 +15,7 @@ This MVP is a first-pass inventory and triage tool. It is not a full measurement
 ## 2. Scope decisions
 
 - One page per scan. No clicks, form entry, login or consent choice.
-- Platforms: GA4, Google Tag Manager, Google Ads, Meta Pixel, LinkedIn Insight Tag, Microsoft Advertising UET, TikTok Pixel. Microsoft Clarity is excluded **(P)**.
+- Platforms: GA4, Google Tag Manager, Google Ads, Meta Pixel, LinkedIn Insight Tag, Microsoft Advertising UET, TikTok Pixel. Microsoft Clarity is excluded.
 - Real tracking delivery is blocked by default.
 - Local storage only.
 - The running product sends nothing to any AI model.
@@ -60,7 +60,7 @@ Request parameter names per platform are fixed in each detection rule; most are 
 
 A repeated container or library load is a Low-severity hygiene indicator. Several different IDs are not duplicates.
 
-**Conversion events (P, unverified against vendor documentation):** GA4 `purchase`, `generate_lead`, `sign_up`; Meta `Purchase`, `Lead`, `CompleteRegistration`; TikTok `CompletePayment`, `SubmitForm`, `CompleteRegistration`; any Google Ads request with a conversion label; any LinkedIn request with a conversion ID. Microsoft, custom and unlisted events are not conversion events.
+**Conversion events:** GA4 `purchase`, `generate_lead`, `sign_up`; Meta `Purchase`, `Lead`, `CompleteRegistration`; TikTok `Purchase`, `CompletePayment` (older name), `Lead`, `SubmitForm`, `CompleteRegistration`; any Google Ads request with a conversion label; any LinkedIn request with a conversion ID. Microsoft, custom and unlisted events are not conversion events.
 
 **Sensitive data:** email addresses, phone numbers, names, postal addresses, cookie values, user, session, click and device identifiers, tokens, request bodies, and any URL path, query, fragment or event name containing one. Public tag IDs are not sensitive.
 
@@ -114,7 +114,7 @@ Each row is a requirement and its test.
 
 | ID | Requirement | Acceptance test |
 |---|---|---|
-| N-01 | **(P)** Default deny. Allow only GET/HEAD to confirmed hosts and GET for entries on a versioned host-and-path list: vendor libraries and their required configuration downloads, named consent platforms and common script hosts. Owner: martech-domain-expert, with citations; security review and Founder approval before use | Every blocked request appears in the report; unlisted host receives nothing |
+| N-01 | Default deny. Allow only GET/HEAD to confirmed hosts and GET for entries on a versioned host-and-path list: vendor libraries and their required configuration downloads, named consent platforms and common script hosts. Owner: martech-domain-expert, with citations; security review and Founder approval before use | Every blocked request appears in the report; unlisted host receives nothing |
 | N-02 | No delivery of tracking requests: POST, beacons, pixels, WebSockets and requests during page close are blocked. Service workers blocked | Decoy servers receive nothing |
 | N-03 | Block loopback, private, link-local, shared, multicast, reserved and metadata addresses, IPv4 and IPv6, including mapped and alternate notations. Ports 80 and 443 only. Connect to the address that was checked | Address-form and DNS-rebinding tests |
 | N-04 | Check every redirect hop against address and path rules before following. No automatic following | Redirect from an allowed URL to a forbidden one is refused |
@@ -124,7 +124,7 @@ Each row is a requirement and its test.
 | D-02 | Never store cookie values, request bodies or full query strings. Compare values with a keyed fingerprint under a random per-scan key that is then discarded | Inspection of all output files |
 | D-03 | Delete results older than 30 days at the start of each run and on command. Delete only files the tool created | Aged tool files removed; other files kept |
 | D-04 | No telemetry or uploads | No unexpected outbound connection |
-| L-01 | **(P, unvalidated values)** 60 seconds, 10 redirects, 500 requests, 20 MB after decompression per scan. Hitting one gives Partial | One test per limit |
+| L-01 | (Starting values, unvalidated) 60 seconds, 10 redirects, 500 requests, 20 MB after decompression per scan. Hitting one gives Partial | One test per limit |
 | R-01 | Runs locally on Windows, no paid APIs, documented installation | Clean-machine install |
 | R-02 | Dependencies approved, version-locked, vulnerability-checked | Recorded check before release |
 | R-03 | Detection rules read only saved sanitized evidence, separate from reporting | Rules re-run from a saved file give identical findings |
@@ -148,26 +148,20 @@ The V2 and V3 roadmaps are unchanged from V1.
 6. A person new to the project installs it on a clean Windows machine from the instructions alone.
 7. No blocking finding remains. "Blocking" means a safety bypass, an unsupported claim in output, or a failed requirement.
 8. The Founder approves the release.
+9. Potential issues are never presented as confirmed defects. Test: every potential issue in HTML and JSON has that status, a confirmation step and a conditional fix, and no report text calls it confirmed.
 
 Commercial measures: `commercial-success-criteria.md`.
 
-## 10. Founder decisions still needed
+## 10. Decisions and open items
 
-1. Confirm default deny with the approved list (N-01). It will miss tags loaded through unlisted hosts.
-2. Confirm Clarity is excluded.
-3. Approve further vendor documentation research; most request patterns are unverified.
-4. Authorize a disposable network safety proof test (see the architecture record).
-5. Confirm the conversion event list (section 3).
-6. Confirm the scan limits (L-01).
+The Founder confirmed default deny, the Clarity exclusion, the conversion events and the scan limits (F2 to F4).
 
-The proof test must also show that "separate originating calls" (section 3, retry rule) can be observed. If not, duplicate findings could not be Potential issues and the rule returns to G1.
-
-Abort versus fake response for blocked requests is assigned to G2, decided by the proof test.
+The proof test showed that separate script calls can be observed on the main page, and that one line run twice looks like a retry. Abort versus fake response remains with G2. Request patterns still marked Assumed are shown as limitations in reports.
 
 ## Development constraints
 
-- No implementation before the Founder approves the reviewed requirements.
-- G1 and G2 need a full PASS first. A disposable proof test is allowed only if the Founder authorizes it.
+- Offline components may be built after G1 and the offline part of G2 are approved.
+- Full G2 security approval is required before any external website scanning is integrated or enabled.
 - Independent domain, architecture, security and quality reviews are required.
 - Use synthetic test sites before any authorized external scan.
 - Technology choices are justified in the architecture record.

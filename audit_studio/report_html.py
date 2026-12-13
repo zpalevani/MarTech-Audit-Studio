@@ -1,0 +1,120 @@
+"""Draw the report as one self-contained HTML page. Auto-escaping is always on."""
+
+from jinja2 import Environment
+
+TEMPLATE = """<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MarTech audit report (synthetic data)</title>
+<style>
+  body { font-family: Segoe UI, Arial, sans-serif; margin: 2rem auto; max-width: 60rem; padding: 0 1rem; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { border: 1px solid #bbb; padding: 0.3rem 0.5rem; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+  .notice { background: #fff3cd; border: 2px solid #b38600; padding: 0.8rem; font-weight: bold; }
+  article { border: 1px solid #bbb; margin: 1rem 0; padding: 0 1rem 0.8rem; }
+  dt { font-weight: bold; margin-top: 0.5rem; }
+  summary { cursor: pointer; margin: 0.5rem 0; }
+  @media print { details::details-content { content-visibility: visible; display: block; } }
+</style>
+</head>
+<body>
+<h1>MarTech audit report</h1>
+<p class="notice">{{ report.data_notice }}</p>
+
+<h2>Coverage and limitations</h2>
+<p>Scan status: <strong>{{ report.coverage.scan_status | capitalize }}</strong>
+{% if report.coverage.reason_descriptions %}because {{ report.coverage.reason_descriptions | join("; ") }}{% endif %}</p>
+<p>Page requested: {{ report.run.requested_url }}<br>
+Page reached: {{ report.run.final_url }}<br>
+Hosts the user declared they may scan: {{ report.run.user_declared_hosts | join(", ") }}<br>
+Scan time: {{ report.run.scan_time_text }}. Nothing on the page was clicked.</p>
+<ul>
+{% for limit in report.coverage.key_limitations %}<li>{{ limit }}</li>
+{% endfor %}</ul>
+<details>
+<summary>All limitations, including each assumed detection pattern</summary>
+<ul>
+{% for limit in report.coverage.limitations %}<li>{{ limit }}</li>
+{% endfor %}</ul>
+</details>
+{% if report.coverage.blocked_requests is none %}<p>Blocked requests: not checked. The page could not be audited, so its requests were not analyzed.</p>
+{% elif report.coverage.blocked_requests %}<details>
+<summary>Blocked requests ({{ report.coverage.blocked_requests | length }})</summary>
+<table>
+<tr><th>Request</th><th>Method</th><th>Host</th><th>Path</th><th>Type</th></tr>
+{% for item in report.coverage.blocked_requests %}<tr><td>{{ item.reference[1:] }}</td><td>{{ item.method }}</td><td>{{ item.host }}</td><td>{{ item.path }}</td><td>{{ item.resource_type }}</td></tr>
+{% endfor %}</table>
+</details>
+{% else %}<p>No blocked requests were recorded.</p>{% endif %}
+
+<h2>Results at a glance</h2>
+<p><strong>{{ report.summary.headline }}</strong></p>
+{% if report.summary.issues %}<ul>
+{% for issue in report.summary.issues %}<li>{{ issue }}</li>
+{% endfor %}</ul>{% endif %}
+{% for line in report.summary.platforms %}<div>{{ line }}</div>
+{% endfor %}
+
+<h2>Inventory</h2>
+<table>
+<tr><th>Platform</th><th>Public ID</th><th>State</th><th>Events</th><th>Evidence</th><th>What this means</th></tr>
+{% for row in report.inventory %}<tr><td>{{ row.platform }}</td><td>{{ row.public_id or "not visible" }}</td><td>{{ row.state }}</td><td>{{ row.events | join(", ") }}</td><td>{% for ref in row.evidence %}{{ report.evidence_labels.get(ref, ref) }}{% if not loop.last %}; {% endif %}{% endfor %}</td><td>{{ row.coverage }}</td></tr>
+{% endfor %}</table>
+
+<h2>Consent signals</h2>
+<p>A record of what was seen. It says nothing about legal compliance.</p>
+<ul>
+{% if report.consent.gtag_commands is none %}<li>Google consent commands: Not checked</li>
+{% elif not report.consent.gtag_commands %}<li>Google consent commands: none seen</li>
+{% else %}{% for item in report.consent.gtag_commands %}<li>Google consent command "{{ item.command }}": {% for name, value in item["values"].items() %}{{ name }} {{ value }}{% if not loop.last %}, {% endif %}{% endfor %}</li>
+{% endfor %}{% endif %}
+{% for name in ["gcs", "gcd"] %}<li>Google consent code {{ name }}, as sent: {% if report.consent[name] is none %}Not checked{% elif name in report.consent.not_recorded %}{% if report.consent[name] %}{{ report.consent[name] | join(", ") }}; also {% endif %}seen, not recorded{% else %}{{ report.consent[name] | join(", ") or "none seen" }}{% endif %}</li>
+{% endfor %}
+{% set tcf = report.consent.tcf %}
+{% if tcf is none %}<li>IAB TCF consent interface (an industry standard for consent banners): Not checked</li>
+{% else %}<li>IAB TCF consent interface: {{ "Yes" if tcf.present else "No" }} (an industry standard for consent banners)</li>
+{% if tcf.present %}<li>Interface says GDPR applies: {% if tcf.gdpr_applies is none %}Not stated{% else %}{{ "Yes" if tcf.gdpr_applies else "No" }}{% endif %}</li>
+<li>Banner status: {{ banner_status.get(tcf.event_status, "Not stated") }}</li>{% endif %}
+{% endif %}
+</ul>
+
+<h2>Findings</h2>
+<p>Sorted by severity, then confidence. A potential issue is a lead to check, not a proven defect.</p>
+<p><strong>Severity: how much it could matter.</strong> High, Medium, Low, or Informational (for the record only).<br>
+<strong>Confidence: how directly the tool saw it.</strong> High: a blocked tracking request was seen. Medium: the library loaded or the page reported it. Low: only mentioned in code. Unable to verify: not checked. Confidence is not the chance that something is wrong.</p>
+{% if not report.findings %}<p>No findings.</p>{% endif %}
+{% for finding in report.findings %}
+<article data-finding="{{ finding.identifier }}">
+<h3>{{ finding.title }}</h3>
+<p><strong>{{ finding.status }}</strong> | Severity: {{ finding.severity }} | Confidence: {{ finding.confidence }} | {{ finding.category }}</p>
+{% if finding.observed %}<p>{{ finding.observed }}</p>{% endif %}
+{% if finding.status != "Potential issue" %}<details><summary>Details</summary>{% endif %}
+<dl>
+<dt>Business impact</dt><dd>{{ finding.business_impact }}</dd>
+<dt>How to check</dt><dd>{{ finding.validation_requirements }}</dd>
+<dt>Recommendation</dt><dd>{{ finding.remediation }}</dd>
+<dt>How it was detected</dt><dd>{{ finding.detection_method }}</dd>
+<dt>Limitations</dt><dd>{{ finding.limitations }}</dd>
+<dt>Evidence</dt><dd>{% for ref in finding.evidence %}{{ report.evidence_labels.get(ref, ref) }}{% if not loop.last %}; {% endif %}{% endfor %}</dd>
+<dt>Reference code</dt><dd>{{ finding.identifier }} (rule {{ finding.rule_id }}, version {{ finding.rule_version }})</dd>
+</dl>
+{% if finding.status != "Potential issue" %}</details>{% endif %}
+</article>
+{% endfor %}
+</body>
+</html>
+"""
+
+BANNER_STATUS = {
+    "cmpuishown": "Consent banner shown",
+    "tcloaded": "Stored consent choice loaded",
+    "useractioncomplete": "Visitor made a choice",
+}
+
+
+def render(report):
+    environment = Environment(autoescape=True)
+    return environment.from_string(TEMPLATE).render(report=report, banner_status=BANNER_STATUS)

@@ -1,6 +1,47 @@
 # Architecture Decision Record 001: V1 scanner design
 
-**Version 1.2, PROPOSED. Not approved (G2).** Owner: product-architect. Drafted by the Program Director from assessment ORT001-A2 and revised after review ORT002-G2 (revision 1 of 2). Because the architect's own advice is the source, security and QA review also carry G2. Version 1.2 applies the two fixes from ORT002-G2R. Requirements: `product-requirements-v2.md` (2.2).
+**Version 1.3, PROPOSED.** G2 is split (amended D7): the offline components can be approved now; the network design stays conditional until security approves it. Owner: product-architect. Because the architect's own advice is the source, security and QA review also carry G2. Requirements: `product-requirements-v2.md` (2.3).
+
+## Offline components (build now)
+
+```
+raw observation file (synthetic) -> load and check -> sanitizer (in memory)
+  -> sanitized evidence file -> detection rules -> findings -> HTML and JSON reports
+```
+
+| Module in `audit_studio/` | Job |
+|---|---|
+| `observation.py` | Read and validate the raw observation file |
+| `sanitize.py` | Remove sensitive data; replace compared values with keyed fingerprints |
+| `platforms.py` | One table of host, path and parameter patterns, each marked Verified or Assumed |
+| `detect.py`, `duplicates.py`, `consent.py` | Pure functions over sanitized evidence |
+| `findings.py` | Findings, recommendations, severity, confidence, stable identifiers |
+| `report_json.py`, `report_html.py` | Versioned JSON; Jinja2 HTML with auto-escaping |
+| `retention.py`, `cli.py` | 30-day deletion; `analyze` and `delete-expired` commands |
+
+**Raw observation file (JSON)**, the contract a future collector must produce:
+
+| Section | Fields |
+|---|---|
+| top | `schema_version`, `synthetic` |
+| `run` | `requested_url`, `final_url`, `confirmed_hosts`, `scan_time`, `status` (complete, partial, failed), `reasons` |
+| `requests[]` | `id`, `method`, `url`, `resource_type`, `outcome` (loaded, failed, blocked), `body` (text or null), `stack[]` of `url`, `line`, `column` |
+| `page_code[]` | `id`, `kind` (script address, inline script, text), `content` |
+| `consent` | `status` (checked, could_not_check), `gtag_commands[]` of `command`, `values`; `tcf` of `present`, `gdpr_applies`, `event_status` |
+
+**Evidence file (after cleaning):** `schema_version`, `synthetic`, cleaned `run`; `requests[]` of `id`, `method`, `host`, cleaned `path`, `resource_type`, `outcome`, `platform`, `destination_id`, `event`, `parameters`, `call_fingerprint`, `payload_fingerprint`; `references[]` of `id`, `platform`, `public_id`, `source_kind`; `consent` as above plus raw `gcs` and `gcd`. Cleaning keeps only what is known to be safe. Request bodies and page code are never saved.
+
+**Rules:**
+- `analyze` refuses any file without `synthetic: true`. A bad input file gets a clear message without echoing its contents.
+- Finding identifiers come from rule ID, platform, public ID and event, never from fingerprints or timestamps. Ties have a fixed order.
+- A request body with several events gives one evidence entry per event. A repeat with no call stack is treated as a possible retry.
+- Deletion removes only files the tool recorded as its own, inside `audit-results/`.
+
+**Boundary:** `audit_studio` has no `scan` command and may import `urllib.parse` but not `socket`, `ssl`, `http`, `urllib.request`, `asyncio`, `subprocess`, `requests`, `httpx`, `playwright` or `prototype`. A test enforces this, and one full analysis runs with network connections disabled.
+
+## Network result so far
+
+The proof test showed that browser request interception alone is not enough: shared-worker and page-close requests, worker WebSockets and download links bypass it and reach only the proxy. **A deny-all proxy is a mandatory second layer** with interception plus fetch-and-return, and a scan must not start without it. Requests stopped only by the proxy must still appear in reports (N-01). DNS lookups, QUIC beyond WebTransport and preconnect are untested. It is not yet approved.
 
 ## Context
 

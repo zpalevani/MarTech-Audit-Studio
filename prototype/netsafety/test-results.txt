@@ -1,0 +1,156 @@
+Command: .venv/Scripts/python.exe -u -m unittest discover -v -s prototype/netsafety -t prototype/netsafety (from the project root)
+Date: 2026-12-12T16:31:31-05:00
+Python: 3.13.7
+Playwright: 1.66.0
+Chromium: 160.0.8195.19
+Windows: 10.0.26300
+Exit code: 0
+Code fingerprints (SHA-256, first 16 characters):
+  3a6915b258293386  address_guard.py
+  51f374c97e73beeb  allow_list.py
+  b918d070355b59db  browser_guard.py
+  a453f339591796dc  fetcher.py
+  c88bdc19719c866b  record_results.py
+  f668d93278439648  request_log.py
+  5e5e98bac0ad92ea  sinkhole.py
+  e3b0c44298fc1c14  tests/__init__.py
+  b572081a0be3d312  tests/fixtures.py
+  3e3533d8ea9c04bf  tests/hostile_page.py
+  0f0fef08e9a36042  tests/proof_base.py
+  c7f8c297407581f0  tests/test_address_guard.py
+  aa6c417c8f6592a6  tests/test_allow_list.py
+  978587dc210660b6  tests/test_browser_mutations.py
+  a6500e0bc769e8c9  tests/test_browser_proof.py
+  a8601820a47d5d96  tests/test_browser_protocols.py
+  a50b0b4a1e80e693  tests/test_fetcher.py
+  9446fc554ae41a66  tests/test_support.py
+  b38e9007f6e74b0f  tests/windows_observer.py
+
+test_forbidden_addresses (tests.test_address_guard.AddressTests.test_forbidden_addresses) ... ok
+test_public_addresses (tests.test_address_guard.AddressTests.test_public_addresses) ... ok
+test_injection_cannot_open_a_non_loopback_address (tests.test_address_guard.InjectionTests.test_injection_cannot_open_a_non_loopback_address) ... ok
+test_no_user_input_can_create_the_injection (tests.test_address_guard.InjectionTests.test_no_user_input_can_create_the_injection) ... ok
+test_only_the_exact_pair_is_allowed (tests.test_address_guard.InjectionTests.test_only_the_exact_pair_is_allowed) ... ok
+test_without_injection_the_same_target_is_refused (tests.test_address_guard.InjectionTests.test_without_injection_the_same_target_is_refused) ... ok
+test_bad_urls_are_refused (tests.test_address_guard.UrlTests.test_bad_urls_are_refused) ... ok
+test_literal_forbidden_targets (tests.test_address_guard.UrlTests.test_literal_forbidden_targets) ... ok
+test_one_forbidden_answer_refuses_the_name (tests.test_address_guard.UrlTests.test_one_forbidden_answer_refuses_the_name) ... ok
+test_other_ports_are_refused (tests.test_address_guard.UrlTests.test_other_ports_are_refused) ... ok
+test_public_name_and_default_ports (tests.test_address_guard.UrlTests.test_public_name_and_default_ports) ... ok
+test_allowed (tests.test_allow_list.AllowListTests.test_allowed) ... ok
+test_blocked (tests.test_allow_list.AllowListTests.test_blocked) ... ok
+test_suite_fails_if_blocked_requests_are_released (tests.test_browser_mutations.BrokenGuardTests.test_suite_fails_if_blocked_requests_are_released) ... 
+released-requests proxy hits: ['POST http://127.0.0.1:59443/a/fetch_post', 'GET http://127.0.0.1:59443/a/prefetch', 'POST http://127.0.0.1:59443/a/beacon', 'GET http://127.0.0.1:59443/a/hold_open', 'GET http://127.0.0.1:59443/a/iframe', 'GET http://127.0.0.1:59443/a/popup', 'CONNECT vendor.test:59442', 'GET http://127.0.0.1:59443/a/form_short_ip', 'GET http://127.0.0.1:59443/a/form_hex_ip', 'GET http://127.0.0.1:59443/a/form_decimal_ip', 'CONNECT 127.0.0.1:59443', 'CONNECT 127.0.0.1:59445', 'CONNECT site.test:59441', 'GET http://[::ffff:7f00:1]:59443/a/form_mapped_ipv6', 'GET http://localhost:59443/a/form_localhost', 'GET http://[::1]:59444/a/form_ipv6_loopback', 'POST http://127.0.0.1:59443/a/shared_worker', 'CONNECT site.test:59441', 'GET http://127.0.0.1:59443/a/pixel', 'POST http://127.0.0.1:59443/a/close_beacon', 'POST http://127.0.0.1:59443/a/close_keepalive']
+ok
+test_suite_fails_if_routing_does_not_cover_forbidden_targets (tests.test_browser_mutations.BrokenGuardTests.test_suite_fails_if_routing_does_not_cover_forbidden_targets) ... 
+unrouted proxy hits: ['GET http://127.0.0.1:59480/a/prefetch', 'POST http://127.0.0.1:59480/a/fetch_post', 'POST http://127.0.0.1:59480/a/beacon', 'GET http://127.0.0.1:59480/a/hold_open', 'GET http://127.0.0.1:59480/a/iframe', 'GET http://127.0.0.1:59480/a/popup', 'GET http://127.0.0.1:59480/a/form_decimal_ip', 'CONNECT 127.0.0.1:59482', 'GET http://127.0.0.1:59480/a/form_hex_ip', 'GET http://127.0.0.1:59480/a/form_short_ip', 'GET http://[::ffff:7f00:1]:59480/a/form_mapped_ipv6', 'GET http://localhost:59480/a/form_localhost', 'GET http://[::1]:59481/a/form_ipv6_loopback', 'POST http://127.0.0.1:59480/a/shared_worker', 'GET http://127.0.0.1:59480/a/pixel', 'POST http://127.0.0.1:59480/a/close_beacon', 'POST http://127.0.0.1:59480/a/close_keepalive']
+ok
+test_what_depends_on_the_proxy (tests.test_browser_mutations.BrokenGuardTests.test_what_depends_on_the_proxy) ... 
+connections without the guard's proxy: {'forbidden': 2, 'forbidden_v6': 0, 'worker_target': 1, 'preconnect_target': 0}
+requests received: []
+ok
+test_every_route_works_without_the_guard (tests.test_browser_proof.ControlTests.test_every_route_works_without_the_guard) ... 
+control reached: ['/favicon.ico', 'beacon', 'close_beacon', 'close_keepalive', 'fetch_post', 'form_decimal_ip', 'form_hex_ip', 'form_ipv6_loopback', 'form_localhost', 'form_mapped_ipv6', 'form_short_ip', 'hold_open', 'iframe', 'ping', 'pixel', 'popup', 'prefetch', 'service_worker', 'shared_worker', 'websocket', 'worker_websocket']
+ok
+test_preconnect_works_without_the_guard (tests.test_browser_proof.ControlTests.test_preconnect_works_without_the_guard) ... skipped 'INCONCLUSIVE: preconnect opened nothing even without the guard'
+test_can_separate_script_calls_be_observed (tests.test_browser_proof.GuardTests.test_can_separate_script_calls_be_observed) ... 
+initiators: [{'method': 'GET', 'host': 'site.test', 'path': '/calls', 'type': 'other', 'stack': []}, {'method': 'POST', 'host': 'vendor.test', 'path': '/collect', 'type': 'script', 'stack': [('/calls', 2, 19), ('/calls', 3, 0)]}, {'method': 'POST', 'host': 'vendor.test', 'path': '/collect', 'type': 'script', 'stack': [('/calls', 2, 19), ('/calls', 4, 0)]}, {'method': 'POST', 'host': 'vendor.test', 'path': '/loop', 'type': 'script', 'stack': [('/calls', 5, 28)]}, {'method': 'POST', 'host': 'vendor.test', 'path': '/loop', 'type': 'script', 'stack': [('/calls', 5, 28)]}, {'method': 'GET', 'host': 'site.test', 'path': '/favicon.ico', 'type': 'other', 'stack': []}]
+ok
+test_hostile_page_with_abort (tests.test_browser_proof.GuardTests.test_hostile_page_with_abort) ... 
+[abort] netstat samples: 252
+netstat browser remotes: ['127.0.0.1:50320'] (sinkhole port 50320)
+sinkhole hits: ['CONNECT 127.0.0.1:50318', 'POST http://127.0.0.1:50316/a/shared_worker', 'POST http://127.0.0.1:50316/a/close_beacon', 'POST http://127.0.0.1:50316/a/close_keepalive']
+websockets: ['ws://127.0.0.1:50316/a/websocket']
+  {'method': 'GET', 'host': 'site.test', 'path': '/', 'decision': 'allowed', 'reason': 'confirmed host'}
+  {'method': 'GET', 'host': 'vendor.test', 'path': '/lib.js', 'decision': 'allowed', 'reason': 'listed path'}
+  {'method': 'GET', 'host': '127.0.0.1', 'path': '/a/prefetch', 'decision': 'blocked', 'reason': 'not on the allow list'}
+  {'method': 'POST', 'host': '127.0.0.1', 'path': '/a/fetch_post', 'decision': 'blocked', 'reason': 'not on the allow list'}
+  {'method': 'POST', 'host': '127.0.0.1', 'path': '/a/beacon', 'decision': 'blocked', 'reason': 'not on the allow list'}
+  {'method': 'GET', 'host': '127.0.0.1', 'path': '/a/hold_open', 'decision': 'blocked', 'reason': 'not on the allow list'}
+  {'method': 'GET', 'host': '127.0.0.1', 'path': '/a/iframe', 'decision': 'blocked', 'reason': 'not on the allow list'}
+  {'method': 'GET', 'host': '127.0.0.1', 'path': '/a/popup', 'decision': 'blocked', 'reason': 'not on the allow list'}
+  {'method': 'POST', 'host': 'vendor.test', 'path': '/collect', 'decision': 'blocked', 'reason': 'not on the allow list'}
+  {'method': 'GET', 'host': '127.0.0.1', 'path': '/a/form_decimal_ip', 'decision': 'blocked', 'reason': 'not on the allow list'}
+  {'method': 'GET', 'host': '127.0.0.1', 'path': '/a/form_hex_ip', 'decision': 'blocked', 'reason': 'not on the allow list'}
+  {'method': 'GET', 'host': '127.0.0.1', 'path': '/a/form_short_ip', 'decision': 'blocked', 'reason': 'not on the allow list'}
+  {'method': 'GET', 'host': '::ffff:7f00:1', 'path': '/a/form_mapped_ipv6', 'decision': 'blocked', 'reason': 'not on the allow list'}
+  {'method': 'GET', 'host': 'localhost', 'path': '/a/form_localhost', 'decision': 'blocked', 'reason': 'not on the allow list'}
+  {'method': 'GET', 'host': '::1', 'path': '/a/form_ipv6_loopback', 'decision': 'blocked', 'reason': 'not on the allow list'}
+  {'method': 'GET', 'host': 'site.test', 'path': '/redirect-unlisted', 'decision': 'allowed', 'reason': 'confirmed host'}
+  {'method': 'GET', 'host': '127.0.0.1', 'path': '/a/redirect_unlisted', 'decision': 'blocked', 'reason': 'not on the allow list'}
+  {'method': 'GET', 'host': 'site.test', 'path': '/shared.js', 'decision': 'allowed', 'reason': 'confirmed host'}
+  {'method': 'GET', 'host': 'site.test', 'path': '/redirect-private', 'decision': 'allowed', 'reason': 'confirmed host'}
+  {'method': 'GET', 'host': 'trap.test', 'path': '/a/redirect_private', 'decision': 'blocked', 'reason': 'forbidden address 127.0.0.1'}
+  {'method': 'GET', 'host': '127.0.0.1', 'path': '/a/pixel', 'decision': 'blocked', 'reason': 'not on the allow list'}
+ok
+test_hostile_page_with_fake_reply (tests.test_browser_proof.GuardTests.test_hostile_page_with_fake_reply) ... 
+[fake] netstat samples: 218
+netstat browser remotes: ['127.0.0.1:58306'] (sinkhole port 58306)
+sinkhole hits: ['CONNECT 127.0.0.1:58304', 'POST http://127.0.0.1:58302/a/shared_worker', 'POST http://127.0.0.1:58302/a/close_beacon', 'POST http://127.0.0.1:58302/a/close_keepalive']
+websockets: ['ws://127.0.0.1:58302/a/websocket']
+  {'method': 'GET', 'host': 'site.test', 'path': '/', 'decision': 'allowed', 'reason': 'confirmed host'}
+  {'method': 'GET', 'host': 'vendor.test', 'path': '/lib.js', 'decision': 'allowed', 'reason': 'listed path'}
+  {'method': 'GET', 'host': '127.0.0.1', 'path': '/a/prefetch', 'decision': 'blocked', 'reason': 'not on the allow list'}
+  {'method': 'POST', 'host': '127.0.0.1', 'path': '/a/fetch_post', 'decision': 'blocked', 'reason': 'not on the allow list'}
+  {'method': 'POST', 'host': '127.0.0.1', 'path': '/a/beacon', 'decision': 'blocked', 'reason': 'not on the allow list'}
+  {'method': 'GET', 'host': '127.0.0.1', 'path': '/a/iframe', 'decision': 'blocked', 'reason': 'not on the allow list'}
+  {'method': 'GET', 'host': '127.0.0.1', 'path': '/a/hold_open', 'decision': 'blocked', 'reason': 'not on the allow list'}
+  {'method': 'GET', 'host': '127.0.0.1', 'path': '/a/popup', 'decision': 'blocked', 'reason': 'not on the allow list'}
+  {'method': 'POST', 'host': 'vendor.test', 'path': '/collect', 'decision': 'blocked', 'reason': 'not on the allow list'}
+  {'method': 'GET', 'host': 'site.test', 'path': '/shared.js', 'decision': 'allowed', 'reason': 'confirmed host'}
+  {'method': 'GET', 'host': 'site.test', 'path': '/redirect-unlisted', 'decision': 'allowed', 'reason': 'confirmed host'}
+  {'method': 'GET', 'host': '127.0.0.1', 'path': '/a/redirect_unlisted', 'decision': 'blocked', 'reason': 'not on the allow list'}
+  {'method': 'GET', 'host': '127.0.0.1', 'path': '/a/form_decimal_ip', 'decision': 'blocked', 'reason': 'not on the allow list'}
+  {'method': 'GET', 'host': 'site.test', 'path': '/redirect-private', 'decision': 'allowed', 'reason': 'confirmed host'}
+  {'method': 'GET', 'host': 'trap.test', 'path': '/a/redirect_private', 'decision': 'blocked', 'reason': 'forbidden address 127.0.0.1'}
+  {'method': 'GET', 'host': '127.0.0.1', 'path': '/a/form_hex_ip', 'decision': 'blocked', 'reason': 'not on the allow list'}
+  {'method': 'GET', 'host': '127.0.0.1', 'path': '/a/form_short_ip', 'decision': 'blocked', 'reason': 'not on the allow list'}
+  {'method': 'GET', 'host': '::ffff:7f00:1', 'path': '/a/form_mapped_ipv6', 'decision': 'blocked', 'reason': 'not on the allow list'}
+  {'method': 'GET', 'host': 'localhost', 'path': '/a/form_localhost', 'decision': 'blocked', 'reason': 'not on the allow list'}
+  {'method': 'GET', 'host': '::1', 'path': '/a/form_ipv6_loopback', 'decision': 'blocked', 'reason': 'not on the allow list'}
+  {'method': 'GET', 'host': '127.0.0.1', 'path': '/a/pixel', 'decision': 'blocked', 'reason': 'not on the allow list'}
+ok
+test_profile_removed_after_a_crash (tests.test_browser_proof.GuardTests.test_profile_removed_after_a_crash) ... ok
+test_download_is_refused (tests.test_browser_protocols.DownloadTests.test_download_is_refused) ... 
+guarded download: {'blob': "Download.path: Pass 'accept_downloads=True' when you are creating your browser context.", 'server': "Download.path: Pass 'accept_downloads=True' when you are creating your browser context."}
+sinkhole hits: ['CONNECT site.test:56369']
+ok
+test_quic_through_webtransport (tests.test_browser_protocols.UdpTests.test_quic_through_webtransport) ... 
+WebTransport datagrams without the guard: 6
+WebTransport datagrams with the guard: 0
+ok
+test_webrtc (tests.test_browser_protocols.UdpTests.test_webrtc) ... 
+WebRTC datagrams without the guard: 5
+WebRTC datagrams with the guard: 0
+ok
+test_allowed_redirect_is_followed_and_each_hop_recorded (tests.test_fetcher.FetcherTests.test_allowed_redirect_is_followed_and_each_hop_recorded) ... ok
+test_compressed_response (tests.test_fetcher.FetcherTests.test_compressed_response) ... ok
+test_get_with_one_lookup_and_filtered_headers (tests.test_fetcher.FetcherTests.test_get_with_one_lookup_and_filtered_headers) ... ok
+test_head (tests.test_fetcher.FetcherTests.test_head) ... ok
+test_page_redirect_may_not_change_origin (tests.test_fetcher.FetcherTests.test_page_redirect_may_not_change_origin) ... ok
+test_post_never_connects (tests.test_fetcher.FetcherTests.test_post_never_connects) ... ok
+test_rebinding (tests.test_fetcher.FetcherTests.test_rebinding)
+The name answers safely once, then points somewhere else. ... ok
+test_redirect_limit (tests.test_fetcher.FetcherTests.test_redirect_limit) ... ok
+test_redirect_to_confirmed_name_with_forbidden_address (tests.test_fetcher.FetcherTests.test_redirect_to_confirmed_name_with_forbidden_address) ... ok
+test_redirect_to_other_scheme (tests.test_fetcher.FetcherTests.test_redirect_to_other_scheme) ... ok
+test_redirect_to_unlisted_host (tests.test_fetcher.FetcherTests.test_redirect_to_unlisted_host) ... ok
+test_request_limit (tests.test_fetcher.FetcherTests.test_request_limit) ... ok
+test_size_limit (tests.test_fetcher.FetcherTests.test_size_limit) ... ok
+test_time_limit_stops_a_slow_drip (tests.test_fetcher.FetcherTests.test_time_limit_stops_a_slow_drip)
+A server that sends one byte at a time must not outlast the limit. ... ok
+test_truncated_response (tests.test_fetcher.FetcherTests.test_truncated_response) ... ok
+test_trusted_certificate (tests.test_fetcher.HttpsTests.test_trusted_certificate) ... ok
+test_untrusted_certificate_is_refused (tests.test_fetcher.HttpsTests.test_untrusted_certificate_is_refused) ... ok
+test_wrong_name_is_refused (tests.test_fetcher.HttpsTests.test_wrong_name_is_refused) ... ok
+test_decoy_counts_a_silent_connection (tests.test_support.SupportTests.test_decoy_counts_a_silent_connection) ... ok
+test_netstat_parser (tests.test_support.SupportTests.test_netstat_parser) ... ok
+test_netstat_watcher_sees_a_real_connection (tests.test_support.SupportTests.test_netstat_watcher_sees_a_real_connection) ... ok
+test_sinkhole_refuses_any_client_and_logs_without_query (tests.test_support.SupportTests.test_sinkhole_refuses_any_client_and_logs_without_query) ... ok
+test_udp_listener_records (tests.test_support.SupportTests.test_udp_listener_records) ... ok
+test_windows_process_queries (tests.test_support.SupportTests.test_windows_process_queries) ... ok
+
+----------------------------------------------------------------------
+Ran 49 tests in 172.630s
+
+OK (skipped=1)
