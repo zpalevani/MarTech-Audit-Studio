@@ -7,6 +7,7 @@ from collections import defaultdict, deque
 from urllib.parse import urlsplit
 
 MAX_ENTRIES = 1000
+MAX_URL_CHARS = 8000
 MAX_BODY_BYTES = 64 * 1024
 MAX_ALL_BODIES_BYTES = 4 * 1024 * 1024
 UNREADABLE_URL = "https://unreadable.invalid/"
@@ -26,12 +27,17 @@ def _readable(url):
 class Recorder:
     def __init__(self):
         self.entries = []
+        self.dropped = False  # true once anything was left out, so the scan is marked partial
         self._stacks = defaultdict(deque)
         self._body_bytes_left = MAX_ALL_BODIES_BYTES
 
     def add(self, method, url, resource_type, outcome, body=None, proxy_only=False):
         if len(self.entries) >= MAX_ENTRIES:
+            self.dropped = True
             return
+        if len(url) > MAX_URL_CHARS:
+            self.dropped = True
+            url = url[:MAX_URL_CHARS]
         self.entries.append({
             "method": method, "url": _readable(url), "resource_type": resource_type,
             "outcome": outcome, "body": self._keep_body(body), "proxy_only": proxy_only,
@@ -58,7 +64,7 @@ class Recorder:
             ]
             stack = stack.get("parent")
         key = (event["request"]["method"], event["request"]["url"])
-        if len(self._stacks[key]) < MAX_ENTRIES:
+        if (key in self._stacks or len(self._stacks) < MAX_ENTRIES) and len(self._stacks[key]) < 20:
             self._stacks[key].append(frames[:30])
 
     def add_proxy_hits(self, hits):

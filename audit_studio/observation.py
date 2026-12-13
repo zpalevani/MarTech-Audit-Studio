@@ -69,10 +69,11 @@ def check_web_address(value, where):
     require(valid, f"{where} is not a valid web address.")
 
 
-def check_observation(data):
+def check_observation(data, allow_live=False):
+    """Files must be synthetic. allow_live is only for a scan made in memory just now."""
     require(isinstance(data, dict), "The input file must hold a JSON object.")
     require(
-        data.get("synthetic") is True,
+        data.get("synthetic") is True or (allow_live and data.get("synthetic") is False),
         'Only synthetic input is accepted in this stage: "synthetic" must be true.',
     )
     require(data.get("schema_version") == SCHEMA_VERSION, "Unsupported schema_version.")

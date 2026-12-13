@@ -1,7 +1,7 @@
 """Decide whether a URL may be contacted, and at which exact address (N-03, N-06).
 
-EXTERNAL SCANNING IS DISABLED IN THIS BUILD. Only the fixture servers on this computer
-can be reached. Nothing in the package looks up a real name, and there is no switch.
+Real websites are reachable only through public_network.PublicNetwork, and only at
+public addresses. A fixture network can reach nothing but its own servers on this computer.
 """
 
 import ipaddress
@@ -151,8 +151,9 @@ def check_target(url_text, network):
             continue
         if not is_public_address(ip):
             raise Refused("forbidden_address")
-        # This is the hard stop on external scanning: even a safe public address is refused.
-        raise Refused("external_scanning_disabled")
+        # Fixture networks never leave this computer, even for a safe public address.
+        if not getattr(network, "allows_public", False):
+            raise Refused("external_scanning_disabled")
 
     ip, port = answers[0]
     return CheckedTarget(url=url, ip=ip, port=port)

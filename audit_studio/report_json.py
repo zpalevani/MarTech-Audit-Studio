@@ -15,6 +15,21 @@ DATA_NOTICE = (
     "It does not describe any real website."
 )
 
+LIVE_NOTICE = (
+    "Observed on a real website in one visit. This is evidence of what the page tried to do, "
+    "not a confirmed audit of your accounts or data."
+)
+
+LIVE_LIMITATIONS = [
+    "Scripts, style sheets and fonts were loaded from other sites. Images, frames and data calls "
+    "to other sites were blocked, so tags that depend on them may be missing.",
+    "Recognized tracking requests were blocked. A file loaded from another site, or any request to "
+    "the audited site, can still carry data that the site or vendor may record.",
+    "Host names are shown as seen and could contain a name. Check the hosts list before sharing.",
+    "Pages were fetched without cookies or a login, by a scanner that identifies itself. "
+    "A site may treat it differently from a normal visitor.",
+]
+
 # Shown in full view. Keep short: everything else goes in STATED_LIMITS.
 KEY_LIMITATIONS = [
     "One page only. Nothing was clicked, typed or accepted.",
@@ -129,21 +144,39 @@ def consent_record(consent):
     return record
 
 
+def third_party_hosts(evidence):
+    """Every other host the page tried to reach, whether or not the tool recognizes it."""
+    own = set(evidence["run"]["confirmed_hosts"])
+    counts = {}
+    for entry in evidence["requests"]:
+        if entry["host"] in own:
+            continue
+        row = counts.setdefault(entry["host"], {"host": entry["host"], "loaded": 0, "blocked": 0, "failed": 0})
+        row[entry["outcome"]] += 1
+    return [counts[host] for host in sorted(counts)]
+
+
 def build_report(evidence, results):
     run = evidence["run"]
     assumed = [f"Assumed, not yet verified: {label}." for label in platforms.assumed_limitations()]
-    return {
+    live = not evidence["synthetic"]
+    limitations = STATED_LIMITS + assumed
+    hidden = sum(1 for entry in evidence["requests"] if entry.get("proxy_only"))
+    if hidden:
+        limitations = [f"{hidden} requests were stopped by the backup blocker. Only the host is "
+                       "known for these, not the method, path or purpose."] + limitations
+    report = {
         "schema_version": REPORT_VERSION,
-        "synthetic": True,
-        "data_notice": DATA_NOTICE,
+        "synthetic": not live,
+        "data_notice": LIVE_NOTICE if live else DATA_NOTICE,
         "summary": build_summary(results),
         "coverage": {
             "scan_status": results["status"],
             "reasons": results["reasons"],
             "reason_descriptions": [REASONS[reason] for reason in results["reasons"]],
             "not_observed_note": detect.coverage_statement(detect.NOT_OBSERVED),
-            "key_limitations": KEY_LIMITATIONS,
-            "limitations": STATED_LIMITS + assumed,
+            "key_limitations": KEY_LIMITATIONS + (LIVE_LIMITATIONS if live else []),
+            "limitations": limitations,
             "blocked_requests": blocked_requests(evidence),
         },
         "run": {
@@ -159,3 +192,6 @@ def build_report(evidence, results):
         "evidence_labels": evidence_labels(evidence),
         "findings": results["findings"],
     }
+    if live:
+        report["third_party_hosts"] = third_party_hosts(evidence)
+    return report

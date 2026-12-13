@@ -371,6 +371,50 @@ summary {
   font-weight: 600;
 }
 
+.demo-controls,
+.live-form {
+  display: flex;
+  flex-wrap: wrap;
+  flex-basis: 100%;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+}
+
+.demo-controls[hidden],
+.live-form[hidden],
+.live-form [hidden] {
+  display: none;
+}
+
+.live-form label {
+  font-weight: 600;
+}
+
+.live-form input[type="text"],
+.live-form input[type="password"] {
+  padding: 0.3rem 0.6rem;
+  background: var(--page);
+  color: var(--text);
+  border: 1px solid var(--info);
+  border-radius: var(--radius);
+  font: inherit;
+}
+
+#url {
+  flex: 1 1 18rem;
+}
+
+.live-form .check {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-weight: 400;
+}
+
+.live-form .hint {
+  flex-basis: 100%;
+}
+
 /* ---- Data: divided rows and tables rather than cards ---- */
 .notice {
   margin: 0.6rem 0 0;

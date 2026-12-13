@@ -53,6 +53,7 @@ class _PageLoad:
         self.page = None
         self.loading = True
         self.next_url = None
+        self.delivered = False  # true once the browser has been given the page itself
 
     def is_main_document(self, request):
         try:
@@ -71,7 +72,9 @@ class _PageLoad:
                 self._answer(route, request, main)
             except Refused as refusal:
                 self._record_refusal(request, refusal, main)
-                route.abort("blockedbyclient")
+                # "aborted" keeps the page on screen when it tries to move on by itself,
+                # for example by submitting a form. The attempt is still blocked.
+                route.abort("aborted" if main and self.delivered else "blockedbyclient")
             except Exception:  # fail closed: any bug must block, not allow
                 self.result.problems.add("check_crashed")
                 self._record(request, "blocked")
@@ -81,7 +84,8 @@ class _PageLoad:
 
     def _answer(self, route, request, main):
         response = fetch(request.method, request.url, self.confirmed_hosts, self.network,
-                         self.budget, follow_redirects=not main)
+                         self.budget, follow_redirects=not main,
+                         resource_type=request.resource_type)
         if response.redirect_to:
             self._record(request, "loaded")
             self.next_url = response.redirect_to
@@ -97,6 +101,7 @@ class _PageLoad:
         self._record(request, "loaded" if response.status < 400 else "failed")
         if main:
             self.result.final_url = request.url
+        self.delivered = self.delivered or main
         route.fulfill(status=response.status, headers=response.headers, body=response.body)
 
     def _record(self, request, outcome, url=None):
@@ -111,7 +116,7 @@ class _PageLoad:
             self._record(request, "failed")
         else:
             self._record(request, outcome)
-        if main and self.loading:
+        if main and self.loading and not self.delivered:
             if refusal.code in ("dns_error", "certificate_error"):
                 self.result.failures.add(refusal.code)
             elif refusal.code == "time_limit":
@@ -145,7 +150,8 @@ class _PageLoad:
                 self.result.failures.add("blocked_redirect")
                 return
             try:
-                self.page.goto(url, timeout=self.budget.seconds_left() * 1000)
+                self.page.goto(url, timeout=self.budget.seconds_left() * 1000,
+                               wait_until="commit")
             except (PlaywrightTimeout, Refused):
                 self.result.failures.add("main_page_timeout")
                 return
@@ -160,7 +166,27 @@ class _PageLoad:
                     self.result.failures.add("blocked_redirect")
                     return
 
+    def wait_for_load(self):
+        """A page that never finishes reading its own HTML has failed. One that is only
+        slow to finish loading is still worth reading.
+        """
+        from playwright.sync_api import Error as PlaywrightError
+
+        try:
+            self.page.wait_for_function("() => document.readyState !== 'loading'",
+                                        timeout=self.budget.seconds_left() * 1000)
+        except (PlaywrightError, Refused):
+            self.result.failures.add("main_page_timeout")
+            return
+        try:
+            self.page.wait_for_load_state("load", timeout=min(self.budget.seconds_left(), 20) * 1000)
+        except (PlaywrightError, Refused):
+            pass
+
     def observe(self, settle_ms, inspect):
+        self.wait_for_load()
+        if self.result.failures:
+            return
         try:
             left_ms = self.budget.seconds_left() * 1000
             self.page.wait_for_timeout(min(settle_ms, left_ms))

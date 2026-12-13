@@ -50,3 +50,5 @@ private/
 *.tmp
 .cache/
 
+# Local settings and usage counts
+audit-app-data/

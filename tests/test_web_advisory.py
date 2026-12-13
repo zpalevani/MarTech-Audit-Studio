@@ -128,7 +128,7 @@ def test_behind_the_build_shows_names_and_tiers_only(site):
         assert f'<tr class="used"><th scope="row">{name}</th>' in page
     text = page_text(site, "behind.html")
     for fact in [
-        "Live website scanning is disabled", "Some network routes are untested",
+        "This public website does not scan anything", "Some network routes are untested",
         "Several detection patterns are assumed", "An AI assistant coordinates the specialists",
     ]:
         assert fact in text

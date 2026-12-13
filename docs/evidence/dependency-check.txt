@@ -1,28 +1,37 @@
-Date: 2026-12-12T20:54:49
-Commit: 37d212f74809c5bbd73f92e083977329b92d47a1
+Date: 2026-12-12T21:57:19
+Commit: 27f50357109d381e14fdcf8423fb4bbcc1cc5431
 Uncommitted changes:
+ M .gitignore
  M README.md
+ M audit_studio/observation.py
  M audit_studio/report_html.py
-D  docs/screenshots/executive-summary.png
-D  docs/screenshots/landing.png
-D  docs/screenshots/report-inventory.png
-D  docs/screenshots/report-phone.png
+ M audit_studio/report_json.py
+ M audit_studio/sanitize.py
+ M docs/evidence/clean-install-and-tests.txt
+ M docs/evidence/dependency-check.txt
+ M live_scanner/address_guard.py
+ M live_scanner/allow_list.py
+ M live_scanner/browser.py
+ M live_scanner/cli.py
+ M live_scanner/fetcher.py
+ M live_scanner/page_capture.py
+ M live_scanner/recorder.py
+ M live_scanner/scanner.py
+ M tests/test_scanner_guard.py
  M tests/test_web_advisory.py
- M tests/test_web_browser.py
- M tests/test_web_build.py
- M tools/screenshots.py
- M web/README.md
  M web/src/behind.html
  M web/src/index.html
- M web/src/js/advisory.js
  M web/src/js/app.js
- M web/src/js/overview.js
- M web/src/method.html
+ M web/src/js/evidence.js
  M web/src/styles.css
- M web/team.py
-?? docs/screenshots/
-?? web/src/js/shell.js
-?? web/src/js/theme.js
+?? .github/
+?? audit_app/
+?? docs/screenshots/local-audit.png
+?? live_scanner/public_network.py
+?? tests/test_app_server.py
+?? tests/test_live_audit.py
+?? web/src/js/live.js
+?? web/src/js/render.js
 
 Source: https://api.osv.dev (PyPI advisories)
 Covers the Python packages only, not the Chromium browser or openssl.

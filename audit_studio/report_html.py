@@ -8,7 +8,7 @@ TEMPLATE = """<!doctype html>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MarTech audit report (synthetic data)</title>
+<title>MarTech audit report{% if report.synthetic %} (synthetic data){% else %}: {{ report.run.requested_url }}{% endif %}</title>
 <style>
   /* The website adds #theme-light or #theme-dark to the link; no script is needed here. */
   :root { color-scheme: light dark; }
@@ -29,8 +29,8 @@ TEMPLATE = """<!doctype html>
   dt { font-weight: bold; margin-top: 0.5rem; }
   summary { cursor: pointer; margin: 0.5rem 0; }
   @media print { details::details-content { content-visibility: visible; display: block; } }
-  /* Only synthetic input is accepted, and printed pages after the first need the label too. */
-  @page { margin: 14mm; @top-center { content: "SYNTHETIC DATA - not about any real website"; } }
+  /* Printed pages after the first need the label too. */
+  @page { margin: 14mm; @top-center { content: "{% if report.synthetic %}SYNTHETIC DATA - not about any real website{% else %}One-visit observation - verify before acting{% endif %}"; } }
 </style>
 </head>
 <body>
@@ -72,11 +72,23 @@ Scan time: {{ report.run.scan_time_text }}. Nothing on the page was clicked.</p>
 {% for line in report.summary.platforms %}<div>{{ line }}</div>
 {% endfor %}
 
+{% if advisory %}<h2>Recommended actions, in order</h2>
+{% if advisory.actions.statement %}<p>{{ advisory.actions.statement }}</p>{% endif %}
+<ol>
+{% for action in advisory.actions["items"] %}<li><strong>{{ action.priority }}: {{ action.title }}</strong><br>{{ action.step }}{% if action.then %}<br>{{ action.then }}{% endif %}</li>
+{% endfor %}</ol>{% endif %}
+
 <h2>Inventory</h2>
 <table>
 <tr><th>Platform</th><th>Public ID</th><th>State</th><th>Events</th><th>Evidence</th><th>What this means</th></tr>
 {% for row in report.inventory %}<tr><td>{{ row.platform }}</td><td>{{ row.public_id or "not visible" }}</td><td>{{ row.state }}</td><td>{{ row.events | join(", ") }}</td><td>{% for ref in row.evidence %}{{ report.evidence_labels.get(ref, ref) }}{% if not loop.last %}; {% endif %}{% endfor %}</td><td>{{ row.coverage }}</td></tr>
 {% endfor %}</table>
+
+{% if report.third_party_hosts is defined %}<h2>Other hosts the page tried to reach</h2>
+{% if report.third_party_hosts %}<table>
+<tr><th>Host</th><th>Loaded</th><th>Blocked</th><th>Failed</th></tr>
+{% for item in report.third_party_hosts %}<tr><td>{{ item.host }}</td><td>{{ item.loaded }}</td><td>{{ item.blocked }}</td><td>{{ item.failed }}</td></tr>
+{% endfor %}</table>{% else %}<p>None were recorded.</p>{% endif %}{% endif %}
 
 <h2>Consent signals</h2>
 <p>A record of what was seen. It says nothing about legal compliance.</p>
@@ -129,6 +141,6 @@ BANNER_STATUS = {
 }
 
 
-def render(report):
+def render(report, advisory=None):
     environment = Environment(autoescape=True)
-    return environment.from_string(TEMPLATE).render(report=report, banner_status=BANNER_STATUS)
+    return environment.from_string(TEMPLATE).render(report=report, advisory=advisory, banner_status=BANNER_STATUS)

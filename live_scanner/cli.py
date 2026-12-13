@@ -16,7 +16,7 @@ def build_parser():
     parser = argparse.ArgumentParser(
         prog="python -m live_scanner",
         description="Demo of the live scanner on a built-in fictional shop. "
-                    "External website scanning is disabled.",
+                    "To audit a real website, use audit_app.",
     )
     commands = parser.add_subparsers(dest="command", required=True)
     demo = commands.add_parser("demo", help="scan the built-in fictional shop and report")

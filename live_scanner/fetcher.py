@@ -31,7 +31,8 @@ class Response:
     redirect_to: str = None
 
 
-def fetch(method, url, confirmed_hosts, network, budget, follow_redirects=True):
+def fetch(method, url, confirmed_hosts, network, budget, follow_redirects=True,
+          resource_type=None):
     """Return a Response, or raise Refused naming the hop that was refused.
 
     follow_redirects=False is for the page itself. A redirect is checked and then handed
@@ -44,7 +45,8 @@ def fetch(method, url, confirmed_hosts, network, budget, follow_redirects=True):
             if not follow_redirects:
                 check_navigation(url, confirmed_hosts)
             parsed = parse_url(url)
-            if not is_allowed(method, parsed, confirmed_hosts):
+            if not is_allowed(method, parsed, confirmed_hosts, resource_type,
+                              getattr(network, "allows_public", False)):
                 raise Refused("not_allowed")
             target = check_target(url, network)
             status, headers, body = _send(method, target, network, budget)

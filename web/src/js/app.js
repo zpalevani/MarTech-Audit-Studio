@@ -1,10 +1,9 @@
 // Scenario picker and the "Run Demo Audit" replay of precomputed results.
-import { renderAdvisory } from "./advisory.js";
 import { element, replaceContent, setText } from "./dom.js";
-import { renderEvidence } from "./evidence.js";
-import { renderFindings, setUpFilters } from "./findings.js";
-import { renderConsent, renderInventory, renderOverview } from "./overview.js";
+import { setUpFilters } from "./findings.js";
+import { setUpLive } from "./live.js";
 import { setUpPrinting } from "./print.js";
+import { renderReport } from "./render.js";
 
 // These describe what the engine did when the site was built.
 const REPLAY_STEPS = [
@@ -44,16 +43,10 @@ async function replaySteps() {
 
 async function showResult(scenario, replay) {
   const [report, advisory] = await Promise.all([loadJson(scenario.json), loadJson(scenario.advisory), replay]);
-  renderOverview(report, scenario, advisory);
-  renderAdvisory(advisory, report);
-  renderInventory(report);
-  renderFindings(report);
-  renderConsent(report);
-  renderEvidence(report);
+  renderReport(report, scenario, advisory);
   document.getElementById("open-report").href = scenario.html;
   document.getElementById("download-report").href = scenario.html;
   document.getElementById("download-json").href = scenario.json;
-  document.getElementById("report").hidden = false;
   setText("status", `Showing the precomputed result for: ${scenario.name}.`);
 }
 
@@ -97,6 +90,13 @@ function scenarioChoice(scenario, isFirst) {
 }
 
 async function start() {
+  // The local application marks its page; the public website has no backend.
+  if (document.querySelector("meta[name=audit-api]")) {
+    setUpFilters();
+    setUpPrinting();
+    setUpLive();
+    return;
+  }
   try {
     const scenarios = await loadJson("data/index.json");
     setUpFilters();

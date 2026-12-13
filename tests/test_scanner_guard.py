@@ -113,11 +113,13 @@ def test_environment_cannot_enable_another_target(monkeypatch):
     assert refusal_code("https://shop.example/", network) == "external_scanning_disabled"
 
 
-def test_package_has_no_name_lookup_and_reads_no_environment():
+def test_only_one_module_looks_up_names_and_none_reads_the_environment():
     for path in PACKAGE.glob("*.py"):
         source = path.read_text(encoding="utf-8")
         for word in ("getaddrinfo", "gethostbyname", "os.environ", "getenv", "sys.argv"):
-            assert word not in source, f"{path.name}: {word}"
+            # public_network.py is the one place that may look up a real name.
+            if (path.name, word) != ("public_network.py", "getaddrinfo"):
+                assert word not in source, f"{path.name}: {word}"
 
 
 def test_refusals_carry_only_a_code_never_the_address():

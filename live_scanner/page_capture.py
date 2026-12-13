@@ -10,8 +10,10 @@ MAX_ALL_CHARS = 2_000_000
 CAPTURE_SCRIPT = """async () => {
   const commands = [];
   for (const item of Array.from(window.dataLayer || []).slice(0, 1000)) {
-    if (item && item[0] === 'consent' && typeof item[2] === 'object') {
-      commands.push({command: String(item[1]), values: item[2]});
+    if (item && item[0] === 'consent' && typeof item[2] === 'object' && commands.length < 100) {
+      const values = Object.entries(item[2] || {}).slice(0, 20).map(
+        ([name, value]) => [name.slice(0, 40), String(value).slice(0, 40)]);
+      commands.push({command: String(item[1]).slice(0, 20), values: Object.fromEntries(values)});
     }
   }
   const tcf = {present: typeof window.__tcfapi === 'function',
@@ -23,13 +25,19 @@ CAPTURE_SCRIPT = """async () => {
     });
     await new Promise((done) => setTimeout(done, 300));
   }
+  // Cut inside the page, so a huge page is never copied out whole.
+  let left = 2000000;
   const code = [];
+  const keep = (kind, content) => {
+    const part = String(content).slice(0, Math.min(200000, left));
+    left -= part.length;
+    code.push({kind, content: part});
+  };
   for (const script of Array.from(document.scripts).slice(0, 300)) {
-    code.push(script.src
-      ? {kind: 'script address', content: script.src}
-      : {kind: 'inline script', content: script.textContent});
+    if (script.src) keep('script address', script.src);
+    else keep('inline script', script.textContent);
   }
-  code.push({kind: 'text', content: document.body ? document.body.innerText : ''});
+  keep('text', document.body ? document.body.innerText : '');
   return {commands, tcf, code};
 }"""
 

@@ -188,6 +188,8 @@ def clean_request(sanitizer, request):
         "call_fingerprint": None,
         "payload_fingerprint": None,
     }
+    if request.get("proxy_only"):
+        entry["proxy_only"] = True  # only the host is known for these
     if pattern is None:
         return [entry]
     if pattern.kind == "library":
@@ -336,7 +338,7 @@ def sanitize(observation):
         run["reasons"].append("consent_check_failed")
     return {
         "schema_version": EVIDENCE_VERSION,
-        "synthetic": True,
+        "synthetic": observation["synthetic"] is not False,
         "run": run,
         "requests": entries,
         "references": references,

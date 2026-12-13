@@ -30,7 +30,9 @@ export function renderEvidence(report) {
   listItems("limitations", report.coverage.limitations);
   setText(
     "run-details",
-    `Fictional page: ${report.run.final_url}. Recorded scan time in the synthetic data: ` +
+    (report.synthetic
+      ? `Fictional page: ${report.run.final_url}. Recorded scan time in the synthetic data: `
+      : `Page reached: ${report.run.final_url}. Scan time: `) +
       `${report.run.scan_time_text}. Report format version ${report.schema_version}.`,
   );
 }

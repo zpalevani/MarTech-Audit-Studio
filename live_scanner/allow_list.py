@@ -1,5 +1,6 @@
 """Default deny: which method and URL combinations may be fetched (N-01)."""
 
+from audit_studio import platforms
 from live_scanner.address_guard import Refused, parse_url
 
 # NOT APPROVED. This list only serves the demo shop. A real list needs citations,
@@ -25,9 +26,37 @@ def check_navigation(url_text, confirmed_hosts):
         raise Refused("not_allowed")
 
 
-def is_allowed(method, url, confirmed_hosts):
-    """url is a ParsedUrl. Subdomains of a confirmed host are not implied."""
+# What a real page may need from another host in order to run its tags.
+THIRD_PARTY_ENDINGS = {
+    "script": (".js", ".mjs"),
+    "stylesheet": (".css",),
+    "font": (".woff", ".woff2", ".ttf", ".otf"),
+}
+COLLECTION_ENDINGS = ("/collect", "/collect/", "/tr", "/tr/")
+
+
+def is_tracking_address(url):
+    """Sending to these would record an event, so they are never fetched from any host.
+
+    The endings also catch tagging servers that run on the audited site's own domain.
+    """
+    pattern = platforms.find_pattern(url.host, url.path)
+    return bool(pattern and pattern.kind == "collection") or url.path.endswith(COLLECTION_ENDINGS)
+
+
+def is_allowed(method, url, confirmed_hosts, resource_type=None, third_party_files=False):
+    """url is a ParsedUrl. Subdomains of a confirmed host are not implied.
+
+    third_party_files is for real websites: scripts, style sheets and fonts from other
+    hosts. Images, frames and data calls to other hosts stay blocked.
+    """
+    if is_tracking_address(url):
+        return False
     if method in ("GET", "HEAD") and url.host in confirmed_hosts:
         return True
     # Listed libraries must be encrypted, so nobody on the way can swap the script.
-    return method == "GET" and url.scheme == "https" and (url.host, url.path) in VENDOR_LIBRARIES
+    if method != "GET" or url.scheme != "https":
+        return False
+    if (url.host, url.path) in VENDOR_LIBRARIES:
+        return True
+    return third_party_files and url.path.endswith(THIRD_PARTY_ENDINGS.get(resource_type, ()))
