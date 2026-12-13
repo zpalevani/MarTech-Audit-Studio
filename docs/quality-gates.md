@@ -32,7 +32,7 @@ All major deliverables must pass applicable quality gates.
 - Only the Founder authorizes publication or deployment.
 - Untested functionality must be labeled as unverified.
 - G1 and G2 require a full PASS before any product implementation. A Conditional Pass does not unblock it.
-- Current status, owner, version, evidence and revision count are recorded in docs/quality-gate-status.md.
+- Current status, owner, version, evidence and revision count are recorded in docs/quality-gate-status.md (kept privately, not published).
 - test-engineer supplies raw execution evidence for G4 and G5 once its command execution is approved; until then G4 and G5 cannot pass. Reviewers do not accept summaries of test results.
 - After two revision cycles without a PASS, escalate to the Founder.
 

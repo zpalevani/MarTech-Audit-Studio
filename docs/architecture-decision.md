@@ -1,8 +1,8 @@
 # Architecture Decision Record 001: V1 scanner design
 
-**Version 1.3, PROPOSED.** G2 is split (amended D7): the offline components can be approved now; the network design stays conditional until security approves it. Owner: product-architect. Because the architect's own advice is the source, security and QA review also carry G2. Requirements: `product-requirements-v2.md` (2.3).
+**Version 1.3, PROPOSED.** G2 is split (amended D7). The offline components are built (G2-OFFLINE PASS). The network design stays conditional until full G2 security approval. `live_scanner\` is built for development use only, with external scanning disabled. Owner: product-architect. Because the architect's own advice is the source, security and QA review also carry G2. Requirements: `product-requirements-v2.md` (2.3).
 
-## Offline components (build now)
+## Offline components (built)
 
 ```
 raw observation file (synthetic) -> load and check -> sanitizer (in memory)
@@ -41,7 +41,7 @@ raw observation file (synthetic) -> load and check -> sanitizer (in memory)
 
 ## Network result so far
 
-The proof test showed that browser request interception alone is not enough: shared-worker and page-close requests, worker WebSockets and download links bypass it and reach only the proxy. **A deny-all proxy is a mandatory second layer** with interception plus fetch-and-return, and a scan must not start without it. Requests stopped only by the proxy must still appear in reports (N-01). DNS lookups, QUIC beyond WebTransport and preconnect are untested. It is not yet approved.
+The proof test showed that browser request interception alone is not enough: shared-worker and page-close requests, worker WebSockets and download links bypass it and reach only the proxy. **A deny-all proxy is a mandatory second layer** with interception plus fetch-and-return, and a scan must not start without it. Requests stopped only by the proxy must still appear in reports (N-01). DNS lookups, QUIC beyond WebTransport and preconnect are untested. The Founder accepted these as untested for development use only. The design is not approved for external scanning. Before external scanning, the security review requires: labelling proxy-only requests, marking scans Partial when records are dropped, size caps, controlling inherited environment variables, DNS time limits, and checking whether the temporary browser profile keeps page data after a killed run.
 
 ## Context
 

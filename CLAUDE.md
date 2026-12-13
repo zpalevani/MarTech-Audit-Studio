@@ -120,7 +120,8 @@ and critical findings have been independently reviewed.
 - Save every specialist report and its assignment verbatim in docs/reviews/.
 - Reviewers read those original files. A summary never substitutes for an original.
 - QA reviews every consolidated report against the original assignments and specialist deliverables before it goes to the Founder.
-- docs/reviews/ stays out of Git until the Founder approves publication.
+- docs/reviews/ and internal management records (quality gate status, founder
+  decisions, readiness reports) are kept locally and are not published.
 - Give each major deliverable a version, a named owner and a revision count in docs/quality-gate-status.md.
 
 

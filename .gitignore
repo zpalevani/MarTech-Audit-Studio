@@ -16,8 +16,17 @@ token.json
 # Recovered session content: keep out of Git until the Founder approves publication
 docs/reviews/
 
-# Claude local settings
+# Claude settings are personal to this computer
+.claude/settings.json
 .claude/settings.local.json
+
+# Internal management records: kept locally, not published
+docs/archive/
+docs/founder-decisions.md
+docs/organizational-corrective-actions.md
+docs/organizational-readiness-report.md
+docs/commercial-success-criteria.md
+docs/quality-gate-status.md
 
 # Dependencies
 node_modules/
@@ -37,6 +46,7 @@ private/
 
 # Temporary files
 *.log
+*.aux
 *.tmp
 .cache/
 

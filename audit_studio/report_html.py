@@ -12,14 +12,17 @@ TEMPLATE = """<!doctype html>
 <style>
   body { font-family: Segoe UI, Arial, sans-serif; margin: 2rem auto; max-width: 60rem; padding: 0 1rem; }
   table { border-collapse: collapse; width: 100%; }
-  th, td { border: 1px solid #bbb; padding: 0.3rem 0.5rem; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+  th, td { border: 1px solid #bbb; padding: 0.3rem 0.5rem; text-align: left; vertical-align: top; overflow-wrap: break-word; }
+  /* A wide table scrolls on a phone instead of splitting words letter by letter. */
+  @media screen and (max-width: 40rem) { table { display: block; overflow-x: auto; } }
+  @media print { body { font-size: 10pt; max-width: none; margin: 0; padding: 0; } }
   .notice { background: #fff3cd; border: 2px solid #b38600; padding: 0.8rem; font-weight: bold; }
   article { border: 1px solid #bbb; margin: 1rem 0; padding: 0 1rem 0.8rem; }
   dt { font-weight: bold; margin-top: 0.5rem; }
   summary { cursor: pointer; margin: 0.5rem 0; }
   @media print { details::details-content { content-visibility: visible; display: block; } }
   /* Only synthetic input is accepted, and printed pages after the first need the label too. */
-  @page { @top-center { content: "SYNTHETIC DATA - not about any real website"; } }
+  @page { margin: 14mm; @top-center { content: "SYNTHETIC DATA - not about any real website"; } }
 </style>
 </head>
 <body>

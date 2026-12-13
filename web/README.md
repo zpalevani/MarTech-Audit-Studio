@@ -4,6 +4,9 @@ A portfolio demonstration with made-up data. It is a static site: plain files, n
 server code, and it does not scan any website. "Run Demo Audit" replays results
 that were computed when the site was built.
 
+**Status: published** at https://web-auditor.pages.dev. The review (WEB-QA) was a conditional pass; its six fixes
+were applied and passed re-review. Browser tests are in `tests\test_web_browser.py`.
+
 ## Build
 
 From the project root:
@@ -30,21 +33,24 @@ scripts there.
 This preview does not apply the security rules in `_headers`; Cloudflare Pages
 does.
 
-## Put it on Cloudflare Pages (needs the Founder's approval first)
+## Put it on Cloudflare Pages (each release needs the Founder's approval)
 
 Nothing here deploys by itself. "Cloudflare Pages" is Cloudflare's hosting for
-static sites. These steps are from general knowledge and have **not** been tried
-for this project, so menu names may differ.
+static sites. The `wrangler` steps in option A were used for the first release.
+The dashboard steps and option B have not been tried.
 
 ### Option A: upload the built folder (recommended)
 
-No Git connection and no build settings.
+No Git connection and no build settings. It uses Cloudflare's command-line tool,
+`wrangler`, which must be installed and signed in.
 
 1. Build the site (above).
-2. In the Cloudflare dashboard open **Workers & Pages**, create a **Pages**
-   project and choose to upload files (Direct Upload).
-3. Name the project, for example `web-auditor`.
-4. Upload the **contents** of `web\dist\` and deploy.
+2. Create the project (first time only):
+   `wrangler pages project create web-auditor --production-branch main`
+3. Publish the built folder:
+   `wrangler pages deploy web/dist --project-name web-auditor --branch main`
+
+The dashboard's **Direct Upload** of the contents of `web\dist\` does the same.
 
 ### Option B: let Cloudflare build from Git
 

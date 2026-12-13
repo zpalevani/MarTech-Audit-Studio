@@ -1,10 +1,10 @@
 # MarTech Audit Studio - MVP Requirements 2.3
 
-**Version 2.3.** Offline implementation is authorized once G1 and the offline part of G2 are approved (amended D7). External website scanning is not authorized. Owner: Program Director. G1 owner: martech-domain-expert.
+**Version 2.3.** Status (2026-12-12): the offline engine is built (`audit_studio\`), authorized by the D7 amendment after G1-OFFLINE and G2-OFFLINE passed. A live scanner is built for development use (`live_scanner\`). It can scan only a built-in fictional shop. External website scanning is not authorized and stays disabled until full G2 network security approval and separate Founder authorization. Owner: Program Director. G1 owner: martech-domain-expert.
 
-Detection sources: `docs/reviews/ORT002-R1-martech-domain-expert-report.md` and `ORT003-R2-martech-domain-expert-report.md`. Version 2.3 is the one extra revision the Founder authorized (F10).
+Detection sources: `docs/reviews/ORT002-R1-martech-domain-expert-report.md` and `ORT003-R2-martech-domain-expert-report.md` (internal reports, not published). Version 2.3 is the one extra revision the Founder authorized (F10).
 
-**Offline stage (build now):** synthetic, offline input only. The tool reads a raw observation file, sanitizes it, applies the rules and writes reports. In scope: FR-02 to FR-12, FR-13 as `analyze` and `delete-expired` commands, FR-14 statuses as recorded in the observation file, D-01 to D-04, R-01 to R-04. FR-01 and N-01 to N-06 (live scanning) wait for full G2 approval. Every report made from synthetic input says so.
+**Offline stage (built):** synthetic, offline input only. The tool reads a raw observation file, sanitizes it, applies the rules and writes reports. In scope: FR-02 to FR-12, FR-13 as `analyze` and `delete-expired` commands, FR-14 statuses as recorded in the observation file, D-01 to D-04, R-01 to R-04. FR-01 and N-01 to N-06 (live scanning) wait for full G2 approval. Every report made from synthetic input says so.
 
 ## 1. Vision and customers
 
@@ -150,7 +150,7 @@ The V2 and V3 roadmaps are unchanged from V1.
 8. The Founder approves the release.
 9. Potential issues are never presented as confirmed defects. Test: every potential issue in HTML and JSON has that status, a confirmation step and a conditional fix, and no report text calls it confirmed.
 
-Commercial measures: `commercial-success-criteria.md`.
+Commercial measures: kept in an internal document that is not published.
 
 ## 10. Decisions and open items
 

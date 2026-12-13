@@ -1,0 +1,65 @@
+% MarTech Audit Studio organization chart.
+% Build: pdflatex org-chart.tex
+\documentclass{article}
+\usepackage[paperwidth=29cm,paperheight=17cm,margin=8mm]{geometry}
+\usepackage{tikz}
+\pagestyle{empty}
+\renewcommand{\familydefault}{\sfdefault}
+
+\definecolor{ink}{HTML}{14213D}
+\definecolor{accent}{HTML}{1D4E89}
+
+\tikzset{
+  lead/.style={draw=ink, fill=ink, text=white, rounded corners=2pt,
+    minimum width=7cm, minimum height=1.1cm, align=center},
+  team/.style={draw=accent, rounded corners=2pt, text=ink, align=center,
+    text width=3.9cm, minimum height=1.2cm, font=\small\bfseries},
+  agent/.style={draw=black!35, rounded corners=2pt, text=ink,
+    text width=3.9cm, minimum height=0.8cm, align=center, font=\footnotesize},
+  used/.style={agent, draw=accent, fill=accent, text=white, font=\footnotesize\bfseries},
+}
+
+\begin{document}
+\centering
+\begin{tikzpicture}[x=1cm, y=1cm]
+  \node[font=\Large\bfseries, text=ink] at (0,1.25) {Zara's Dev Crew: MarTech Audit Studio};
+  \node[lead] (founder) at (0,0) {\textbf{Founder and Product Owner}\\ Zara Palevani: final approval};
+  \node[lead] (director) at (0,-1.8) {\textbf{Program Director}\\ Cooper (AI assistant): coordinates};
+  \draw[ink, thick] (founder) -- (director);
+
+  \foreach \x/\name in {-11.25/Engineering, -6.75/Product Development, -2.25/AI and Integrations,
+                        2.25/Developer Experience, 6.75/Documentation and Design,
+                        11.25/Domain and Assurance} {
+    \node[team] (t) at (\x,-4.3) {\name};
+    \draw[ink!60] (director.south) -- (0,-3.2) -| (t.north);
+  }
+
+  \foreach \name [count=\i] in {build-engineer, dependency-manager, legacy-modernizer, refactoring-specialist}
+    \node[agent] at (-11.25,-4.6-1.05*\i) {\name};
+
+  \node[used] at (-6.75,-5.65) {cli-developer};
+  \foreach \name [count=\i] in {powershell-ui-architect, powershell-module-architect, tooling-engineer}
+    \node[agent] at (-6.75,-5.65-1.05*\i) {\name};
+
+  \foreach \name [count=\i] in {mcp-developer, slack-expert}
+    \node[agent] at (-2.25,-4.6-1.05*\i) {\name};
+
+  \foreach \name [count=\i] in {dx-optimizer, git-workflow-manager}
+    \node[agent] at (2.25,-4.6-1.05*\i) {\name};
+
+  \foreach \name [count=\i] in {documentation-engineer, docs-drift-editor, readme-generator,
+                                visual-asset-generator}
+    \node[agent] at (6.75,-4.6-1.05*\i) {\name};
+  % documentation-engineer did work during the release checks.
+  \node[used] at (6.75,-5.65) {documentation-engineer};
+
+  \foreach \name [count=\i] in {martech-domain-expert, product-architect, qa-reviewer, security-reviewer}
+    \node[used] at (11.25,-4.6-1.05*\i) {\name};
+  \node[agent] at (11.25,-9.85) {test-engineer};
+
+  \node[used, text width=1cm] at (-3.4,-11.4) {};
+  \node[anchor=west, text=ink, font=\footnotesize] at (-2.7,-11.4) {Did work on this project};
+  \node[agent, text width=1cm] at (1.6,-11.4) {};
+  \node[anchor=west, text=ink, font=\footnotesize] at (2.3,-11.4) {Defined, not used};
+\end{tikzpicture}
+\end{document}

@@ -592,9 +592,16 @@ tr.unused {
     break-inside: avoid;
   }
 
+  /* The line under a heading has to stay with what follows, or both are stranded. */
   h2,
-  h3 {
+  h3,
+  .section > .hint {
     break-after: avoid;
+  }
+
+  /* Otherwise its last line moves on alone and leaves the heading behind. */
+  .section > .hint {
+    break-inside: avoid;
   }
 
   .notice {

@@ -156,7 +156,7 @@ while blocking review findings remain unresolved.
 
 ## Original Deliverables
 
-- Each assignment and report is saved verbatim in docs/reviews/.
+- Each assignment and report is saved verbatim in docs/reviews/ (kept privately, not published).
 - Reviewers are given file paths to the originals, never only a summary.
 - QA reviews the final consolidated report against those originals.
 

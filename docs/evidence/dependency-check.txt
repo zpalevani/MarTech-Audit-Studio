@@ -1,0 +1,30 @@
+Date: 2026-12-12T20:16:21
+Commit: 7055d35 (same code; the history was rewritten after this run)
+Uncommitted changes:
+ M README.md
+ M audit_studio/report_html.py
+ M docs/architecture-decision.md
+ M docs/product-requirements-v2.md
+ M docs/quality-gate-status.md
+ M web/README.md
+ M web/src/behind.html
+ M web/src/index.html
+ M web/src/method.html
+ M web/src/styles.css
+?? tests/test_web_browser.py
+?? tools/
+?? web/src/favicon.svg
+
+Source: https://api.osv.dev (PyPI advisories)
+Covers the Python packages only, not the Chromium browser or openssl.
+
+Jinja2==3.1.6: no known flaws listed
+MarkupSafe==3.0.4: no known flaws listed
+pytest==9.2.0: no known flaws listed
+colorama==0.4.6: no known flaws listed
+iniconfig==2.3.1: no known flaws listed
+packaging==26.4: no known flaws listed
+pluggy==1.7.0: no known flaws listed
+Pygments==2.21.0: no known flaws listed
+playwright==1.66.0: no known flaws listed
+greenlet==3.5.6: no known flaws listed

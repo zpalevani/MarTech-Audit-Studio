@@ -1,7 +1,7 @@
 """One table of the host, path and parameter patterns the tool recognizes.
 
-Each pattern is marked Verified or Assumed (see docs/reviews/ORT002-R1 and
-ORT003-R2). Assumed patterns are printed as limitations in every report.
+Each pattern is marked Verified or Assumed (from internal
+research reports ORT002-R1 and ORT003-R2, not published). Assumed patterns are printed as limitations in every report.
 """
 
 import re
