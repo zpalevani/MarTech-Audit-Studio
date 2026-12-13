@@ -44,8 +44,10 @@ jobs:
           python-version: "3.13"
       - run: python -m pip install -r requirements.txt
       - run: python web/build.py
+      # Installed before the token is available, so no install script can read it.
+      - run: npm install --global wrangler@4.53.0
       # The token needs one permission only: Account, Cloudflare Pages, Edit.
-      - run: npx --yes wrangler@4.53.0 pages deploy web/dist --project-name web-auditor --branch main
+      - run: wrangler pages deploy web/dist --project-name web-auditor --branch main
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

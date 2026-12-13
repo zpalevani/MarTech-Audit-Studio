@@ -78,8 +78,8 @@ vendor traffic. Each report lists them.
 - It reads the site's `robots.txt` first. It does not open a page, or a file from
   that site, that is closed to it. If `robots.txt` cannot be read, it does not open
   the page.
-- When the site refuses a request, asks it to slow down, or shows a bot check it
-  recognizes, it sends that site nothing more.
+- When the site refuses a request, answers that there are too many, or shows a bot
+  check it recognizes, it sends that site nothing more.
 - It identifies itself as `martech-audit-studio-scanner` and sends no cookies.
 
 It cannot read a website's terms of use, and passing these checks does not mean
@@ -117,8 +117,8 @@ Safety rules, each covered by tests:
   files and unusual ports are refused.
 - A second layer, a proxy that refuses everything, stops requests the first layer
   never sees. Chromium's own network log shows no other connection and no name lookup.
-- Values that could identify a person are removed or replaced before analysis. Host
-  names are kept as seen. The tool saves no raw page data, and the temporary browser
+- Values recognized as identifying a person are removed or replaced before analysis.
+  Host names are kept as seen. The tool saves no raw page data, and the temporary browser
   profile is deleted after each analysis.
 - The server accepts connections from this computer only, and needs a key.
 
@@ -167,8 +167,8 @@ Use `start` to switch it on again and `status` to see the counts.
 ## Building and Leading an AI-Powered Development Team
 
 I run operations for a living, so I treated this as a staffing problem as much as
-a technical one. I defined 21 AI specialists, wrote down how they should be given
-work and reviewed, and had an AI coding assistant act as Program Director. I kept
+a technical one. I set up 21 AI specialists, 16 of them adapted from a public
+collection, wrote down how they should be given work and reviewed, and had an AI coding assistant act as Program Director. I kept
 final approval.
 
 [![Organization chart of Zara's Dev Crew](docs/org-chart/org-chart.png)](docs/org-chart/org-chart.pdf)
@@ -190,9 +190,10 @@ files and depended on each other, so splitting them would have added handoffs.
 ### Delegation and accountability
 
 Each assignment was meant to state the objective, inputs, expected output and
-acceptance criteria. Each deliverable had one owner and a limit of two revisions
-before it came back to me. Specialist reports were saved word for word, so a
-reviewer could read the original and not a summary of it. Accountability stayed
+acceptance criteria. Each deliverable had one owner and a normal limit of two
+revisions before it came back to me. The aim was to save specialist reports as
+delivered, so a reviewer could read the original and not a summary. That was not
+perfect: a few early ones were typed in afterwards. Accountability stayed
 with me: an agent can recommend a release, but it cannot approve one.
 
 ### Independent review

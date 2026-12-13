@@ -1,5 +1,7 @@
 # Architecture Decision Record 001: V1 scanner design
 
+**Superseded in part (2026-12-12).** The local application now analyzes real public websites, so statements below that external scanning is disabled describe the V1 stage.
+
 **Version 1.3, PROPOSED.** G2 is split (amended D7). The offline components are built (G2-OFFLINE PASS). The network design stays conditional until full G2 security approval. `live_scanner\` is built for development use only, with external scanning disabled. Owner: product-architect. Because the architect's own advice is the source, security and QA review also carry G2. Requirements: `product-requirements-v2.md` (2.3).
 
 ## Offline components (built)

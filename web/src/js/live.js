@@ -5,7 +5,7 @@ import { renderReport } from "./render.js";
 const LIVE_STEPS = [
   "The page was opened once in a locked-down browser. Nothing was clicked or typed.",
   "Recognized tracking requests were blocked. Files loaded from other sites can still carry data to them.",
-  "Values that could identify a person were removed or replaced before analysis. Host names are kept.",
+  "Values recognized as identifying a person were removed or replaced before analysis. Host names are kept.",
   "Fixed rules produced the inventory and findings. No AI model produces a report.",
   "The action plan, impacts and discussion topics were derived from those findings.",
 ];

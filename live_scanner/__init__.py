@@ -1,4 +1,4 @@
-"""Live page scanner. External website scanning is disabled: only built-in local fixtures run.
+"""Live page scanner. The local application analyzes public web pages; `python -m live_scanner` runs local fixtures only.
 
 Kept apart from audit_studio, which must never import anything that uses a network.
 """
