@@ -17,6 +17,10 @@ it does not scan anything.
 
 *The local application, ready for a website address.*
 
+![Result of analyzing zarapalevani.com in the local application](docs/screenshots/real-analysis.png)
+
+*A real result from my own website, 15 December 2026 (UTC).*
+
 ![Demonstration overview in light mode](docs/screenshots/overview-light.png)
 
 ![Demonstration overview in dark mode](docs/screenshots/overview-dark.png)
