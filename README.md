@@ -84,6 +84,70 @@ it reported matched what I had installed. That is one site and two IDs, not proo
 of accuracy elsewhere. The [validation record](docs/evidence/real-site-validation.md)
 says what it covers.
 
+## Pilot Scope: In Scope and Out of Scope
+
+The objective of this pilot is to demonstrate how preliminary marketing technology discovery and measurement assessments can be standardized and automated using publicly observable website signals.
+
+### In Scope
+
+| Assessment area | Pilot capabilities |
+|---|---|
+| Technology discovery | Identification of supported marketing and analytics technologies |
+| Tracking identifiers | Public measurement, container, pixel, conversion and partner IDs |
+| Event tracking | Observation of page views, purchases, leads, engagement and other recognized events that the page sends during the visit |
+| Measurement quality | Identification of potential duplicate events and conversions |
+| Implementation hygiene | Identification of repeated tracking library and container loads |
+| Consent signals | Observation of Google consent commands, raw consent parameters and IAB TCF signals |
+| Network visibility | Identification of observed network destinations and tracking requests |
+| Business impact | Potential measurement implications and recommended validation steps |
+| Reporting | Interactive reports and HTML, JSON and PDF exports |
+
+### Marketing Technology Platform Coverage
+
+| Platform | Included in pilot | Real-world validation |
+|---|---|---|
+| Google Analytics 4 | Yes | Confirmed on my website |
+| Google Tag Manager | Yes | Confirmed on my website |
+| Google Ads | Yes | Not yet independently validated |
+| Meta Pixel | Yes | Not yet independently validated |
+| LinkedIn Insight Tag | Yes | Not yet independently validated |
+| Microsoft Advertising UET | Yes | Not yet independently validated |
+| TikTok Pixel | Yes | Not yet independently validated |
+
+"Confirmed on my website" means the tag ID matched what I had installed. It does not cover events or consent signals.
+
+Platform coverage indicates implemented detection rules, not guaranteed detection accuracy. Several detection patterns remain assumptions requiring further validation.
+
+### Out of Scope
+
+| Assessment area | Excluded capabilities |
+|---|---|
+| Enterprise analytics | Adobe Analytics, Adobe Experience Platform and other unsupported analytics platforms |
+| Customer data platforms | CDP implementation and configuration assessments |
+| Server-side tagging | Server-side tracking and conversion API validation |
+| Account configuration | GA4, advertising platform and tag management account settings |
+| Data layer | Comprehensive data layer completeness and accuracy assessments |
+| Customer journeys | Multi-page journeys, checkout flows and form submission testing |
+| Consent management | Interactive consent acceptance and rejection testing |
+| Regulatory compliance | GDPR, privacy and other legal compliance assessments |
+| Data accuracy | Confirmation that vendors receive, process or report tracking data correctly |
+| Attribution | Attribution model accuracy and advertising performance assessments |
+| Security | Penetration testing and vulnerability assessments |
+| Public scanning service | Cloud-hosted, multi-user real website analysis |
+| Historical monitoring | Scheduled assessments, historical comparisons and automated alerts |
+
+### Pilot Operating Boundaries
+
+- One publicly accessible page per analysis.
+- No login, clicks, form submissions or consent interactions.
+- Respect recognized website access restrictions and robots.txt rules.
+- Real website analysis runs locally on the user's computer.
+- Default limits of five analyses per day and 100 per month.
+- No additional infrastructure spending or public exposure of the user's computer.
+- Potential issues require further professional validation.
+
+The pilot is intended to support preliminary discovery, measurement assessment and the identification of advisory opportunities. It does not replace a comprehensive consulting engagement.
+
 ## What is built, what is checked and what is not
 
 **Implemented.** The features described under [What it does](#what-it-does), the
