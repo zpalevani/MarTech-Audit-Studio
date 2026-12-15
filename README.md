@@ -5,13 +5,34 @@ It looks at the marketing tags a public web page shows to a visitor and turns th
 into a short list of things to verify. I built it as an experiment in AI-assisted
 software development.
 
-It comes in two parts. The public website is a demonstration with made-up data.
-The application that analyzes real websites runs only on your own computer.
+## Two Ways to Experience MarTech Audit Studio
 
-**Website:** https://web-auditor.zarapalevani.com
+| | Public interactive demonstration | Local application |
+|---|---|---|
+| Where | https://web-auditor.zarapalevani.com | Your own computer |
+| Websites analyzed | Four invented demo sites | A public website address that you enter |
+| Data | Made up. Results were computed in advance | Observed in one visit to the page |
+| Setup | None. Open the link | Python and Git. Instructions are written for Windows |
+| Reports | View, HTML, JSON, print to PDF | View, HTML, JSON, print to PDF |
+| Cost | $0 | $0 |
+| Good for | Seeing what a report looks like | Looking at a real page |
 
-The website is a demonstration. Every site, ID and request in it is made up, and
-it does not scan anything.
+To analyze a real website, go to the [Quick Start](#quick-start).
+
+### What the public website offers
+
+Pick one of four invented sites and click **Analyze Demo Site**. You can then
+browse the technology inventory, the possible measurement issues with their
+evidence, the consent signals and the action plan, and open or download the report.
+It shows how the product presents results.
+
+**You cannot enter a real website address there.** The public site is a set of
+static files with no scanner behind it. Every site, ID and request in it is made
+up, and it does not scan anything. Analyzing real websites needs a running program
+and a browser, and I chose to keep those on the user's own computer. The reasons
+are in [Why it runs on your computer](#why-it-runs-on-your-computer).
+
+### What the local application looks like
 
 ![The local application before an analysis](docs/screenshots/local-app.png)
 
@@ -20,6 +41,8 @@ it does not scan anything.
 ![Result of analyzing zarapalevani.com in the local application](docs/screenshots/real-analysis.png)
 
 *A real result from my own website, 15 December 2026 (UTC).*
+
+### What the public demonstration looks like
 
 ![Demonstration overview in light mode](docs/screenshots/overview-light.png)
 
@@ -61,6 +84,26 @@ it reported matched what I had installed. That is one site and two IDs, not proo
 of accuracy elsewhere. The [validation record](docs/evidence/real-site-validation.md)
 says what it covers.
 
+## What is built, what is checked and what is not
+
+**Implemented.** The features described under [What it does](#what-it-does), the
+safety rules under [How it works](#how-it-works), usage limits, the public
+demonstration and automated publishing.
+
+**Validated**, meaning there is evidence for it:
+
+| Claim | Evidence | How far it goes |
+|---|---|---|
+| Tag IDs are read correctly | [Validation record](docs/evidence/real-site-validation.md) | Two IDs on one site, my own |
+| Tests pass on a clean installation | [Test log](docs/evidence/clean-install-and-tests.txt): 472 passed, 12 December 2026 | Windows, Chromium |
+| Safety for local use | An independent security review by an AI specialist, which I approved (report not published) | One person on their own computer. Not public use, and not a certification |
+| Publishing works | [GitHub Actions run](https://github.com/zpalevani/MarTech-Audit-Studio/actions/runs/49447656790) | The public demonstration only |
+
+**Not yet validated:** accuracy on other websites, reading of events, consent
+signals and duplicates against real vendor traffic, and other browsers.
+
+**Not built:** everything under [Future Opportunities](#future-opportunities).
+
 ## What it does not do
 
 It reads only what an ordinary visit to a public page shows. It is not a
@@ -96,6 +139,147 @@ It blocks the tracking requests it recognizes. It still loads scripts, style she
 and fonts from other sites, so an unrecognized tracker could receive a visit, or
 data placed in a file's address.
 
+## Quick Start
+
+For first-time setup on Windows. Allow time for two downloads.
+
+### 1. Install the prerequisites
+
+- **Python 3.13** from python.org. In the installer, tick the box that adds Python
+  to PATH.
+- **Git for Windows** from git-scm.com.
+
+Open **PowerShell** (press the Windows key, type `powershell`, press Enter) and
+check both:
+
+```
+python --version
+git --version
+```
+
+The first should show 3.13.
+
+### 2. Get a copy of the project
+
+This creates a `MarTech-Audit-Studio` folder inside the folder PowerShell is in,
+then moves into it:
+
+```
+git clone https://github.com/zpalevani/MarTech-Audit-Studio.git
+cd MarTech-Audit-Studio
+```
+
+### 3. Install what it needs
+
+Create a private Python folder for this project, then install the packages and
+the Chromium browser. The last two commands download from the internet.
+
+```
+python -m venv .venv
+.venv\Scripts\python.exe -m pip install -r requirements.txt
+.venv\Scripts\python.exe -m playwright install chromium
+```
+
+You do not need to "activate" anything.
+
+### 4. Start the application
+
+```
+.venv\Scripts\python.exe -m audit_app
+```
+
+It prints a line that starts with `Open http://127.0.0.1:8787/`. Copy the whole
+link, including the part after `#`, into your browser. That part is your access
+key. Leave the PowerShell window open.
+
+### 5. Analyze a website
+
+Type the address in **Website address** and click **Analyze Website**. It can take
+up to two minutes. Analyze only sites you are entitled to analyze, and check the
+site's terms first.
+
+### 6. Export the report
+
+Under **Reports**, choose **Print or save as PDF**, **Download HTML** or
+**Download JSON**. Do this before you reload the page or run another analysis.
+Host names are shown as seen, so check the hosts list before you share a report.
+
+### 7. Shut it down
+
+Click the PowerShell window and press **Ctrl+C**. Then close the browser tab.
+
+### Returning users
+
+Open PowerShell and go to your project folder. If you cloned it into the folder
+PowerShell starts in:
+
+```
+cd MarTech-Audit-Studio
+.venv\Scripts\python.exe -m audit_app
+```
+
+Open the new link it prints. Press **Ctrl+C** when you are done.
+
+To get updates first, run `git pull`. If `requirements.txt` changed, repeat the
+two install commands in step 3.
+
+To keep the same key between runs, set `AUDIT_ACCESS_KEY` to 24 or more random
+characters. A key you set yourself is not printed, so type it into the
+**Access key** box.
+
+## Why it runs on your computer
+
+Running real analysis locally was a deliberate architectural decision, not a
+missing step. Four constraints drove it.
+
+- **Cost.** The budget for running this project is zero, with no payment details
+  on file for any of it.
+- **Security.** A public scanner lets strangers tell a server which addresses to
+  open. It would need its own access control, abuse protection and security
+  review. The review I have covers one person on their own computer only. The
+  local server accepts connections from that computer only.
+- **Privacy.** When you run it yourself, the addresses you analyze and what the
+  pages send do not pass through a server of mine.
+- **Infrastructure.** A scanner needs a running program and a real browser.
+  The public site is only static files.
+
+| Part | Where it runs | Cost |
+|---|---|---|
+| Public demonstration | Cloudflare Pages free plan | $0 |
+| Analysis of real websites | Your computer | $0 |
+| Tests and publishing | GitHub Actions, free for public repositories | $0 |
+
+When I looked at hosting the scanner:
+
+- Cloudflare Containers needs a paid plan.
+- Cloudflare's free browser service allows 10 minutes a day and would mean
+  rewriting the scanner and its safety layers.
+- Cloudflare's free Zero Trust sign-in asks for payment details during setup.
+
+The trade-off is that nobody else can analyze a real website unless they run the
+application themselves. For a portfolio project that is acceptable.
+
+The zero refers to running the product. Building it used an AI coding assistant,
+and I did not measure that usage in a way I can report.
+
+## Usage limits
+
+By default the application runs at most 5 analyses a day and 100 a month, one at a
+time. Each stops after 90 seconds of browsing, 600 requests or 30 MB. To change the
+daily or monthly numbers, create `audit-app-data\config.json`:
+
+```json
+{"daily_limit": 5, "monthly_limit": 100}
+```
+
+To switch analysis off, even while the application is running:
+
+```
+.venv\Scripts\python.exe -m audit_app.admin stop
+```
+
+Use `start` to switch it on again and `status` to see the counts.
+
 ## How it works
 
 ```mermaid
@@ -126,47 +310,27 @@ Safety rules, each covered by tests:
   profile is deleted after each analysis.
 - The server accepts connections from this computer only, and needs a key.
 
-## Cost and hosting
+## Automated deployment
 
-The budget for running this project is zero, with no payment details on file for
-any of it.
+The public demonstration is published by GitHub Actions to Cloudflare Pages. The
+pipeline is in [.github/workflows/deploy.yml](.github/workflows/deploy.yml).
 
-| Part | Where it runs | Cost |
-|---|---|---|
-| Public demonstration | Cloudflare Pages free plan | $0 |
-| Analysis of real websites | Your computer | $0 |
-| Tests and publishing | GitHub Actions, free for public repositories | $0 |
+1. A change arrives on the `main` branch, or I start the workflow by hand.
+2. The tests run on Windows. If they fail, nothing is published.
+3. The website is built, then uploaded to the existing `web-auditor` Pages project
+   with a pinned version of Cloudflare's `wrangler` tool.
 
-I looked at hosting the scanner and decided against it:
+The Cloudflare token and account ID are stored as GitHub secrets, not in the
+code. The token needs one permission: Cloudflare Pages, Edit.
 
-- Cloudflare Containers needs a paid plan.
-- Cloudflare's free browser service allows 10 minutes a day and would mean
-  rewriting the scanner and its safety layers.
-- Cloudflare's free Zero Trust sign-in asks for payment details during setup.
+**Verified on 15 December 2026 (UTC):** the
+[release run](https://github.com/zpalevani/MarTech-Audit-Studio/actions/runs/49447656790)
+tested and published V2. It succeeded on the third attempt. The publishing error
+I looked at was a secret with extra lines pasted into it. After publishing, 29
+files at web-auditor.pages.dev matched a local build. On my own domain,
+Cloudflare also adds its analytics script, which the site's security policy blocks.
 
-The trade-off is that nobody else can analyze a real website unless they run the
-application themselves. For a portfolio project that is acceptable.
-
-The zero refers to running the product. Building it used an AI coding assistant,
-and I did not measure that usage in a way I can report.
-
-## Usage limits
-
-By default the application runs at most 5 analyses a day and 100 a month, one at a
-time. Each stops after 90 seconds of browsing, 600 requests or 30 MB. To change the
-daily or monthly numbers, create `audit-app-data\config.json`:
-
-```json
-{"daily_limit": 5, "monthly_limit": 100}
-```
-
-To switch analysis off, even while the application is running:
-
-```
-.venv\Scripts\python.exe -m audit_app.admin stop
-```
-
-Use `start` to switch it on again and `status` to see the counts.
+This publishes the demonstration only. It does not host the scanner.
 
 ## Building and Leading an AI-Powered Development Team
 
@@ -249,6 +413,21 @@ reports do not mean more progress. My working view is to start with one builder,
 add an independent reviewer where mistakes are expensive, and add other
 specialists only when a task needs them.
 
+## Future Opportunities
+
+None of these is built, scheduled or promised. They are directions I could take
+if there were a reason to.
+
+| Opportunity | Today | What it would take |
+|---|---|---|
+| Secure public hosting | Local only | A hosting budget, sign-in, abuse protection and a new security review |
+| Usage controls for many users | Daily and monthly limits and an off switch for one user | Limits for each user, monitoring and a way to block misuse |
+| Scheduled assessments | Each analysis is started by hand | A scheduler that respects site rules and limits |
+| Historical comparisons | Each report stands alone | Secure storage, a retention rule and a way to show what changed |
+| Validation of more platforms | Seven platforms covered, two IDs confirmed on one real site | Test sites with known setups for each platform |
+| Cross-platform accessibility | Windows setup, tested in Chromium | macOS and Linux setup, other browsers, screen readers and real phones |
+| Consulting workflow integration | HTML, JSON and PDF exports | Report templates, client records and hand-off into the tools a team already uses |
+
 ## Project layout
 
 | Folder | What is in it |
@@ -296,32 +475,7 @@ documents but are not published.
   screen readers or real phones.
 - Setup steps are written and tested for Windows only.
 
-## Run it yourself
-
-You need these first, in this order.
-
-1. **Python 3.13** from python.org. In the installer, tick the box that adds Python
-   to PATH. Check it: open PowerShell and run `python --version`. It should show 3.13.
-2. **Git for Windows** from git-scm.com. The tests use the `openssl`
-   program that comes with it.
-3. **A copy of the project folder.** In File Explorer, open it, click the address
-   bar, type `powershell`, and press Enter.
-
-Then run these in that PowerShell window. They use the Python inside the project,
-so you do not need to "activate" anything.
-
-Create a private Python folder for this project (skip if `.venv` exists):
-
-```
-python -m venv .venv
-```
-
-Install the packages and the Chromium browser. Both download from the internet:
-
-```
-.venv\Scripts\python.exe -m pip install -r requirements.txt
-.venv\Scripts\python.exe -m playwright install chromium
-```
+## For developers
 
 Run the tests:
 
@@ -331,16 +485,6 @@ Run the tests:
 
 A test marked "skipped" did not run. Some scanner tests are skipped if Playwright or
 openssl is missing.
-
-### Analyze a real website
-
-```
-.venv\Scripts\python.exe -m audit_app
-```
-
-Open the link it prints, which includes your access key. Press Ctrl+C to stop.
-To keep the same key between runs, set `AUDIT_ACCESS_KEY` to 24 or more random
-characters.
 
 ### Offline demo
 
